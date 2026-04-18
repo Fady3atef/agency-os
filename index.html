@@ -1,0 +1,1945 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Agency OS — Fady</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+*{margin:0;padding:0;box-sizing:border-box;}
+body{background:#f0f0ec;color:#1a1a1a;font-family:'Inter',sans-serif;font-size:13px;min-height:100vh;}
+
+.topbar{background:#fff;border-bottom:1px solid #e8e8e4;display:flex;align-items:center;justify-content:space-between;padding:0 24px;height:56px;position:sticky;top:0;z-index:100;}
+.logo{display:flex;align-items:center;gap:10px;}
+.logo-icon{width:32px;height:32px;background:#1a1a1a;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:15px;}
+.logo-text{font-weight:800;font-size:15px;letter-spacing:-0.5px;}
+.logo-text span{color:#6c63ff;}
+.date-pill{background:#f4f4f0;border-radius:20px;padding:5px 14px;font-size:11px;color:#888;font-weight:500;}
+
+.shell{display:grid;grid-template-columns:220px 1fr;min-height:calc(100vh - 56px);}
+
+.sidebar{background:#fff;border-right:1px solid #e8e8e4;padding:16px 10px;position:sticky;top:56px;height:calc(100vh - 56px);overflow-y:auto;}
+.nav-section-label{font-size:10px;color:#bbb;letter-spacing:1.5px;text-transform:uppercase;padding:12px 10px 6px;}
+.nav-item{display:flex;align-items:center;gap:10px;padding:9px 12px;border-radius:10px;cursor:pointer;color:#888;font-size:13px;font-weight:500;transition:all 0.12s;margin-bottom:2px;user-select:none;}
+.nav-item:hover{background:#f4f4f0;color:#1a1a1a;}
+.nav-item.active{background:#1a1a1a;color:#fff;}
+.nav-item.active .nav-count{background:rgba(255,255,255,0.2);color:#fff;}
+.nav-icon{font-size:14px;width:18px;text-align:center;flex-shrink:0;}
+.nav-count{margin-left:auto;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:600;background:#f0f0ec;color:#888;}
+.nav-count.orange{background:#fff0ea;color:#f07040;}
+.nav-count.green{background:#edfaf2;color:#34c97a;}
+
+.main{padding:28px;overflow-y:auto;}
+.view{display:none;}
+.view.active{display:block;animation:fadeIn 0.18s ease;}
+@keyframes fadeIn{from{opacity:0;transform:translateY(4px);}to{opacity:1;transform:translateY(0);}}
+
+.page-header{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:24px;}
+.page-title{font-weight:800;font-size:24px;letter-spacing:-0.7px;}
+.page-sub{color:#aaa;font-size:12px;margin-top:3px;}
+.btn{background:#1a1a1a;color:#fff;border:none;border-radius:10px;padding:9px 16px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px;}
+.btn:hover{opacity:0.85;}
+.btn-sm{padding:6px 12px;font-size:11px;}
+.btn-outline{background:#fff;color:#1a1a1a;border:1.5px solid #e8e8e4;}
+.btn-outline:hover{background:#f4f4f0;opacity:1;}
+.btn-purple{background:#6c63ff;}
+
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-bottom:16px;}
+.stat{background:#fff;border:1px solid #e8e8e4;border-radius:16px;padding:18px 20px;}
+.stat-label{font-size:11px;color:#aaa;font-weight:500;margin-bottom:10px;}
+.stat-icon{width:36px;height:36px;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:17px;}
+.ic-green{background:#edfaf2;}
+.ic-orange{background:#fff0ea;}
+.ic-blue{background:#eef3ff;}
+.ic-purple{background:#f3eeff;}
+.stat-val{font-weight:800;font-size:30px;letter-spacing:-1px;line-height:1;}
+.stat-detail{margin-top:8px;}
+.badge{display:inline-flex;align-items:center;gap:3px;border-radius:20px;padding:3px 9px;font-size:11px;font-weight:600;}
+.bg{background:#edfaf2;color:#34c97a;}
+.bo{background:#fff0ea;color:#f07040;}
+.bn{background:#f4f4f0;color:#888;}
+.br{background:#fff0f0;color:#f06464;}
+.bb{background:#eef3ff;color:#6c63ff;}
+
+.grid2{display:grid;grid-template-columns:1.5fr 1fr;gap:12px;margin-bottom:12px;}
+.grid2-eq{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:12px;}
+.card{background:#fff;border:1px solid #e8e8e4;border-radius:16px;overflow:hidden;}
+.card-header{display:flex;justify-content:space-between;align-items:center;padding:14px 20px;border-bottom:1px solid #f0f0ec;}
+.card-title{font-weight:700;font-size:14px;}
+.card-link{font-size:12px;color:#6c63ff;font-weight:500;cursor:pointer;}
+
+.task-row{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid #f5f5f2;cursor:pointer;}
+.task-row:last-child{border-bottom:none;}
+.task-row:hover{background:#fafaf8;}
+.check{width:18px;height:18px;border:2px solid #ddd;border-radius:6px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:10px;cursor:pointer;transition:all 0.15s;}
+.check.done{background:#34c97a;border-color:#34c97a;color:#fff;}
+.task-text{flex:1;font-size:13px;font-weight:500;}
+.task-text.done{text-decoration:line-through;color:#bbb;}
+.tag{font-size:11px;color:#888;background:#f4f4f0;padding:3px 9px;border-radius:20px;font-weight:500;white-space:nowrap;}
+.due{font-size:11px;color:#aaa;font-weight:500;white-space:nowrap;}
+.due.ov{color:#f06464;font-weight:600;}
+
+.client-table{width:100%;border-collapse:collapse;}
+.client-table th{text-align:left;padding:10px 20px;font-size:11px;color:#aaa;font-weight:600;border-bottom:1px solid #f0f0ec;text-transform:uppercase;letter-spacing:0.5px;}
+.client-table td{padding:13px 20px;border-bottom:1px solid #f5f5f2;vertical-align:middle;}
+.client-table tr:last-child td{border-bottom:none;}
+.client-table tr:hover td{background:#fafaf8;}
+.client-name{font-weight:700;font-size:13px;}
+.tier-badge{font-size:10px;padding:3px 9px;border-radius:20px;font-weight:600;text-transform:uppercase;}
+.t-high{color:#34c97a;background:#edfaf2;}
+.t-mid{color:#f07040;background:#fff0ea;}
+.t-low{color:#888;background:#f4f4f0;}
+.status-row{display:flex;align-items:center;gap:6px;font-size:12px;}
+.sdot{width:7px;height:7px;border-radius:50%;flex-shrink:0;}
+.sd-active{background:#34c97a;}
+.sd-review{background:#f07040;}
+.sd-idle{background:#ccc;}
+.bar{height:4px;background:#f0f0ec;border-radius:4px;margin-top:4px;}
+.bar-fill{height:100%;border-radius:4px;}
+.bf-high{background:#34c97a;}
+.bf-mid{background:#f07040;}
+.bf-low{background:#ccc;}
+
+.health-row{padding:12px 20px;border-bottom:1px solid #f5f5f2;}
+.health-row:last-child{border-bottom:none;}
+.health-top{display:flex;justify-content:space-between;align-items:center;margin-bottom:7px;}
+.health-name{font-size:13px;font-weight:600;}
+
+.today-grid{padding:16px;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;}
+.block{padding:12px 14px;border-radius:12px;font-size:12px;font-weight:500;line-height:1.5;}
+.block-dot{width:7px;height:7px;border-radius:50%;display:inline-block;margin-right:7px;vertical-align:middle;}
+.block.high{background:#edfaf2;border:1px solid #d0f0dc;}
+.block.admin{background:#eef3ff;border:1px solid #d0d8f8;}
+.block.buf{background:#f4f4f0;border:1px solid #e8e8e4;color:#888;}
+.block.mid{background:#fff0ea;border:1px solid #f8d8c0;}
+.bd-high{background:#34c97a;}
+.bd-admin{background:#6c63ff;}
+.bd-buf{background:#ccc;}
+.bd-mid{background:#f07040;}
+
+.cal-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+.cal-header-cell{background:#fafaf8;padding:10px 6px;text-align:center;font-size:11px;color:#aaa;font-weight:600;border-bottom:1px solid #f0f0ec;letter-spacing:0.5px;}
+.cal-day{min-height:90px;padding:8px;border-right:1px solid #f5f5f2;border-bottom:1px solid #f5f5f2;}
+.cal-day:hover{background:#fafaf8;}
+.cal-day.today-day{background:#fefff5;}
+.cal-day.other{opacity:0.35;}
+.cal-date{font-size:12px;color:#aaa;font-weight:500;margin-bottom:5px;}
+.cal-date.today-num{color:#6c63ff;font-weight:800;}
+.cal-post{font-size:10px;padding:2px 6px;border-radius:5px;margin-bottom:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:500;}
+.cp-li{background:#eef3ff;color:#6c63ff;}
+.cp-ig{background:#edfaf2;color:#34c97a;}
+.cp-fb{background:#fff0ea;color:#f07040;}
+.cp-tw{background:#fff0f0;color:#f06464;}
+
+.week-grid{display:grid;grid-template-columns:repeat(7,1fr);}
+.week-col-header{padding:12px 10px;text-align:center;background:#fafaf8;border-bottom:1px solid #f0f0ec;font-size:12px;font-weight:700;border-right:1px solid #f5f5f2;}
+.week-col-header.today-col{color:#6c63ff;background:#f5f3ff;}
+.week-col{padding:10px;border-right:1px solid #f5f5f2;min-height:200px;}
+.week-block{padding:9px 11px;border-radius:10px;font-size:11px;font-weight:500;margin-bottom:6px;line-height:1.4;}
+.wb-high{background:#edfaf2;border-left:3px solid #34c97a;}
+.wb-mid{background:#fff0ea;border-left:3px solid #f07040;}
+.wb-admin{background:#eef3ff;border-left:3px solid #6c63ff;}
+.wb-buf{background:#f4f4f0;border-left:3px solid #ddd;color:#888;}
+
+.rev-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;}
+.inv-row{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f5f5f2;transition:background 0.1s;}
+.inv-row:last-child{border-bottom:none;}
+.inv-row:hover{background:#fafaf8;}
+.inv-client{font-weight:700;font-size:13px;}
+.inv-amount{font-weight:800;font-size:14px;}
+.inv-no{font-size:11px;color:#6c63ff;font-weight:700;background:#f0eeff;padding:2px 7px;border-radius:5px;}
+.inv-project{font-size:12px;color:#888;font-weight:500;}
+.inv-service{font-size:10px;}
+.inv-detail-row{margin-top:10px;padding-top:10px;border-top:1px dashed #f0f0ec;}
+.inv-detail-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;}
+.inv-detail-label{display:block;font-size:10px;color:#bbb;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:3px;font-weight:600;}
+.inv-detail-val{font-size:12px;font-weight:500;color:#555;}
+
+.overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.35);z-index:200;align-items:center;justify-content:center;backdrop-filter:blur(2px);}
+.overlay.open{display:flex;}
+.modal{background:#fff;border-radius:20px;width:460px;max-width:90vw;padding:28px;box-shadow:0 20px 60px rgba(0,0,0,0.12);}
+.modal-title{font-weight:800;font-size:18px;letter-spacing:-0.5px;margin-bottom:20px;}
+.form-group{margin-bottom:14px;}
+.form-label{display:block;font-size:11px;color:#888;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:6px;}
+.form-input,.form-select{width:100%;background:#f8f8f6;border:1.5px solid #e8e8e4;border-radius:10px;color:#1a1a1a;font-family:'Inter',sans-serif;font-size:13px;padding:10px 12px;outline:none;transition:border-color 0.15s;}
+.form-input:focus,.form-select:focus{border-color:#6c63ff;background:#fff;}
+.modal-actions{display:flex;gap:8px;justify-content:flex-end;margin-top:20px;}
+
+.empty{padding:28px;text-align:center;color:#bbb;font-size:13px;}
+::-webkit-scrollbar{width:4px;}
+::-webkit-scrollbar-thumb{background:#e0e0dc;border-radius:4px;}
+@keyframes spin{from{display:inline-block;transform:rotate(0deg);}to{transform:rotate(360deg);}}
+#sync-status{transition:color 0.3s;}
+
+/* CLIENT TIMELINE */
+.timeline-wrap{background:#fff;border:1px solid #e8e8e4;border-radius:16px;overflow:hidden;}
+.timeline-toolbar{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f0f0ec;background:#fafaf8;}
+.timeline-client-name{font-weight:800;font-size:16px;letter-spacing:-0.5px;}
+.timeline-table{width:100%;border-collapse:collapse;}
+.timeline-table th{text-align:left;padding:10px 14px;font-size:10px;color:#aaa;font-weight:600;border-bottom:1px solid #f0f0ec;text-transform:uppercase;letter-spacing:0.5px;background:#fafaf8;}
+.timeline-table td{padding:10px 14px;border-bottom:1px solid #f5f5f2;vertical-align:middle;font-size:13px;}
+.timeline-table tr:hover td{background:#fafaf8;}
+.timeline-table tr.milestone td{font-weight:700;background:#fffdf0;}
+.timeline-table tr.milestone td:first-child{border-left:3px solid #f0c864;}
+.status-chip{display:inline-flex;align-items:center;gap:5px;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;cursor:pointer;}
+.sc-done{background:#edfaf2;color:#34c97a;}
+.sc-in-progress{background:#fff0ea;color:#f07040;}
+.sc-pending{background:#f4f4f0;color:#aaa;}
+.stage-name{font-weight:500;}
+.milestone-label{font-weight:700;font-size:13px;}
+.min-days{color:#aaa;font-size:12px;}
+.assignee-select{background:#f8f8f6;border:1.5px solid #e8e8e4;border-radius:8px;padding:4px 8px;font-size:12px;font-family:'Inter',sans-serif;color:#1a1a1a;outline:none;cursor:pointer;}
+.assignee-select:focus{border-color:#6c63ff;}
+.due-input{background:#f8f8f6;border:1.5px solid #e8e8e4;border-radius:8px;padding:4px 8px;font-size:12px;font-family:'Inter',sans-serif;color:#1a1a1a;outline:none;}
+.due-input:focus{border-color:#6c63ff;}
+.file-link-input{background:#f8f8f6;border:1.5px solid #e8e8e4;border-radius:8px;padding:4px 8px;font-size:11px;font-family:'Inter',sans-serif;color:#6c63ff;outline:none;width:140px;}
+.file-link-input:focus{border-color:#6c63ff;}
+.ai-date-btn{background:#f3eeff;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:600;color:#6c63ff;cursor:pointer;font-family:'Inter',sans-serif;white-space:nowrap;}
+.ai-date-btn:hover{background:#e8e0ff;}
+.add-stage-row{display:flex;align-items:center;gap:8px;padding:12px 20px;border-top:1px solid #f0f0ec;}
+.add-stage-input{flex:1;background:#f8f8f6;border:1.5px solid #e8e8e4;border-radius:8px;padding:7px 12px;font-size:12px;font-family:'Inter',sans-serif;outline:none;}
+.add-stage-input:focus{border-color:#6c63ff;}
+.back-btn{display:inline-flex;align-items:center;gap:6px;background:#f4f4f0;border:none;border-radius:8px;padding:6px 12px;font-size:12px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;color:#888;margin-bottom:16px;}
+.back-btn:hover{background:#eee;}
+.ai-suggest-banner{background:#f3eeff;border:1px solid #e0d8ff;border-radius:12px;padding:12px 16px;display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;}
+.ai-suggest-text{font-size:12px;color:#6c63ff;font-weight:500;}
+.progress-pill{display:inline-flex;align-items:center;gap:4px;background:#f4f4f0;border-radius:20px;padding:2px 8px;font-size:11px;font-weight:600;color:#888;}
+
+/* GANTT */
+.gantt-wrap{background:#fff;border:1px solid #e8e8e4;border-radius:16px;overflow:hidden;}
+.gantt-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f0f0ec;}
+.gantt-scroll{overflow-x:auto;}
+.gantt-grid{min-width:900px;}
+.gantt-row{display:flex;align-items:center;border-bottom:1px solid #f5f5f2;min-height:44px;}
+.gantt-row:hover{background:#fafaf8;}
+.gantt-label{width:200px;flex-shrink:0;padding:8px 16px;font-size:12px;font-weight:600;border-right:1px solid #f0f0ec;}
+.gantt-label-sub{font-size:10px;color:#aaa;font-weight:400;}
+.gantt-timeline{flex:1;position:relative;height:44px;display:flex;align-items:center;}
+.gantt-bar{position:absolute;height:24px;border-radius:6px;display:flex;align-items:center;padding:0 8px;font-size:10px;font-weight:600;color:#fff;white-space:nowrap;overflow:hidden;cursor:pointer;}
+.gantt-today-line{position:absolute;top:0;bottom:0;width:2px;background:#f06464;opacity:0.5;z-index:10;}
+.gantt-date-header{display:flex;border-bottom:1px solid #f0f0ec;background:#fafaf8;}
+.gantt-date-cell{flex:1;text-align:center;padding:6px 2px;font-size:10px;color:#aaa;font-weight:500;border-right:1px solid #f5f5f2;}
+.gantt-date-cell.today{color:#6c63ff;font-weight:700;}
+.gantt-assignee-tag{font-size:10px;background:rgba(255,255,255,0.3);padding:1px 5px;border-radius:4px;margin-left:4px;}
+
+/* AI COMMAND CENTER */
+.ai-cmd-bar{position:fixed;bottom:0;left:220px;right:0;background:#fff;border-top:1px solid #e8e8e4;padding:14px 24px;z-index:150;display:flex;align-items:center;gap:10px;box-shadow:0 -4px 20px rgba(0,0,0,0.06);}
+.ai-cmd-input{flex:1;background:#f8f8f6;border:1.5px solid #e8e8e4;border-radius:12px;color:#1a1a1a;font-family:'Inter',sans-serif;font-size:13px;padding:11px 16px;outline:none;transition:border-color 0.15s;}
+.ai-cmd-input:focus{border-color:#6c63ff;background:#fff;}
+.ai-cmd-input::placeholder{color:#bbb;}
+.ai-cmd-btn{background:linear-gradient(135deg,#6c63ff,#a78bfa);color:#fff;border:none;border-radius:12px;padding:11px 20px;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;transition:opacity 0.15s;}
+.ai-cmd-btn:hover{opacity:0.9;}
+.ai-cmd-btn:disabled{opacity:0.5;cursor:not-allowed;}
+.ai-cmd-hint{font-size:11px;color:#bbb;white-space:nowrap;}
+.main{padding:28px;padding-bottom:80px;overflow-y:auto;}
+
+/* AI RESULTS OVERLAY */
+.ai-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.4);z-index:300;align-items:flex-end;justify-content:center;backdrop-filter:blur(2px);}
+.ai-overlay.open{display:flex;}
+.ai-result-panel{background:#fff;border-radius:20px 20px 0 0;width:100%;max-width:800px;max-height:85vh;overflow-y:auto;padding:28px;box-shadow:0 -20px 60px rgba(0,0,0,0.15);}
+.ai-result-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;}
+.ai-result-title{font-weight:800;font-size:18px;letter-spacing:-0.5px;display:flex;align-items:center;gap:8px;}
+.ai-close{background:#f4f4f0;border:none;border-radius:8px;padding:6px 12px;cursor:pointer;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;color:#888;}
+.ai-thinking-bar{display:flex;align-items:center;gap:10px;padding:16px;background:#f8f8ff;border-radius:12px;margin-bottom:16px;}
+.ai-action-list{display:flex;flex-direction:column;gap:10px;margin-bottom:20px;}
+.ai-action-item{background:#fafaf8;border:1px solid #e8e8e4;border-radius:12px;padding:14px 16px;display:flex;align-items:flex-start;gap:12px;}
+.ai-action-icon{width:32px;height:32px;border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.ai-action-icon.create{background:#edfaf2;}
+.ai-action-icon.update{background:#eef3ff;}
+.ai-action-icon.invoice{background:#fff0ea;}
+.ai-action-icon.task{background:#f3eeff;}
+.ai-action-body{flex:1;}
+.ai-action-type{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#aaa;margin-bottom:3px;}
+.ai-action-desc{font-size:13px;font-weight:600;color:#1a1a1a;margin-bottom:4px;}
+.ai-action-detail{font-size:11px;color:#888;}
+.ai-action-edit{background:#f4f4f0;border:1px solid #e8e8e4;border-radius:8px;padding:6px 10px;font-size:11px;color:#888;cursor:pointer;border:none;font-family:'Inter',sans-serif;font-weight:600;margin-top:8px;}
+.ai-confirm-row{display:flex;gap:8px;justify-content:flex-end;padding-top:16px;border-top:1px solid #f0f0ec;}
+.ai-confirm-btn{background:linear-gradient(135deg,#6c63ff,#a78bfa);color:#fff;border:none;border-radius:10px;padding:10px 24px;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;}
+.ai-confirm-btn:hover{opacity:0.9;}
+.ai-dismiss-btn{background:#f4f4f0;color:#888;border:none;border-radius:10px;padding:10px 16px;font-size:13px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;}
+.enhanced-writing{background:#f8f8ff;border:1px solid #e0deff;border-radius:12px;padding:14px 16px;margin-bottom:16px;}
+.enhanced-label{font-size:10px;font-weight:700;text-transform:uppercase;letter-spacing:1px;color:#6c63ff;margin-bottom:6px;}
+.enhanced-text{font-size:13px;color:#1a1a1a;line-height:1.6;}
+
+/* AI INVOICE MODAL */
+.invoice-preview{background:#fafaf8;border:1px solid #e8e8e4;border-radius:12px;padding:16px;margin-bottom:16px;}
+.invoice-preview-header{display:flex;justify-content:space-between;align-items:flex-start;margin-bottom:12px;padding-bottom:12px;border-bottom:1px solid #f0f0ec;}
+.invoice-preview-no{font-size:11px;color:#6c63ff;font-weight:700;background:#f0eeff;padding:3px 8px;border-radius:5px;}
+.invoice-field{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:8px;}
+.inv-field-group{display:flex;flex-direction:column;gap:3px;}
+.inv-field-label{font-size:10px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:0.5px;}
+.inv-field-val{font-size:13px;font-weight:600;color:#1a1a1a;}
+.inv-field-input{font-size:13px;font-weight:500;color:#1a1a1a;background:#fff;border:1.5px solid #e8e8e4;border-radius:8px;padding:6px 10px;font-family:'Inter',sans-serif;outline:none;width:100%;}
+.inv-field-input:focus{border-color:#6c63ff;}
+
+/* AI FEED */
+.ai-feed-wrap{background:#fff;border:1px solid #e8e8e4;border-radius:16px;overflow:hidden;margin-top:12px;}
+.ai-feed-header{display:flex;align-items:center;justify-content:space-between;padding:14px 20px;border-bottom:1px solid #f0f0ec;}
+.ai-feed-title{font-weight:700;font-size:14px;display:flex;align-items:center;gap:8px;}
+.ai-badge{background:linear-gradient(135deg,#6c63ff,#a78bfa);color:#fff;font-size:10px;font-weight:700;padding:2px 8px;border-radius:20px;letter-spacing:0.3px;}
+.ai-input-row{display:flex;gap:8px;padding:16px 20px;border-bottom:1px solid #f0f0ec;background:#fafaf8;}
+.ai-input{flex:1;background:#fff;border:1.5px solid #e8e8e4;border-radius:10px;color:#1a1a1a;font-family:'Inter',sans-serif;font-size:13px;padding:10px 14px;outline:none;transition:border-color 0.15s;}
+.ai-input:focus{border-color:#6c63ff;}
+.ai-input::placeholder{color:#bbb;}
+.btn-ai{background:linear-gradient(135deg,#6c63ff,#a78bfa);color:#fff;border:none;border-radius:10px;padding:10px 18px;font-size:12px;font-weight:600;font-family:'Inter',sans-serif;cursor:pointer;white-space:nowrap;display:flex;align-items:center;gap:6px;}
+.btn-ai:hover{opacity:0.9;}
+.btn-ai:disabled{opacity:0.5;cursor:not-allowed;}
+.ai-feed-list{max-height:320px;overflow-y:auto;}
+.feed-item{display:flex;align-items:flex-start;gap:12px;padding:14px 20px;border-bottom:1px solid #f5f5f2;animation:slideIn 0.25s ease;}
+@keyframes slideIn{from{opacity:0;transform:translateX(-6px);}to{opacity:1;transform:translateX(0);}}
+.feed-item:last-child{border-bottom:none;}
+.feed-avatar{width:32px;height:32px;border-radius:10px;background:linear-gradient(135deg,#6c63ff,#a78bfa);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.feed-body{flex:1;}
+.feed-task-text{font-weight:600;font-size:13px;color:#1a1a1a;margin-bottom:5px;}
+.feed-meta{display:flex;align-items:center;gap:6px;flex-wrap:wrap;}
+.feed-reason{font-size:11px;color:#888;margin-top:4px;line-height:1.4;font-style:italic;}
+.feed-actions{display:flex;gap:6px;margin-top:8px;}
+.btn-accept{background:#edfaf2;color:#34c97a;border:none;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+.btn-accept:hover{background:#d4f5e2;}
+.btn-reject{background:#f5f5f2;color:#aaa;border:none;border-radius:8px;padding:5px 12px;font-size:11px;font-weight:600;cursor:pointer;font-family:'Inter',sans-serif;}
+.btn-reject:hover{background:#eee;color:#888;}
+.feed-added{display:flex;align-items:center;gap:5px;font-size:11px;color:#34c97a;font-weight:600;margin-top:8px;}
+.ai-thinking{display:flex;align-items:center;gap:10px;padding:16px 20px;color:#888;font-size:12px;}
+.dots span{display:inline-block;width:5px;height:5px;border-radius:50%;background:#6c63ff;animation:dot 1.2s infinite;margin:0 2px;}
+.dots span:nth-child(2){animation-delay:0.2s;}
+.dots span:nth-child(3){animation-delay:0.4s;}
+@keyframes dot{0%,80%,100%{transform:scale(0.6);opacity:0.4;}40%{transform:scale(1);opacity:1;}}
+.ai-empty{padding:24px 20px;text-align:center;color:#bbb;font-size:12px;}
+</style>
+</head>
+<body>
+
+<header class="topbar">
+  <div class="logo">
+    <div class="logo-icon">🏢</div>
+    <span class="logo-text">Agency<span>OS</span></span>
+  </div>
+  <div style="display:flex;align-items:center;gap:12px">
+    <span id="sync-status" style="font-size:11px;color:#bbb;font-weight:500;display:flex;align-items:center;gap:4px">○ Google Sheets</span>
+    <button onclick="loadFromSheets()" style="background:#f4f4f0;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;color:#888">↓ Pull</button>
+    <button onclick="syncToSheets()" style="background:#eef3ff;border:none;border-radius:8px;padding:5px 10px;font-size:11px;font-weight:600;cursor:pointer;font-family:Inter,sans-serif;color:#6c63ff">↑ Push</button>
+    <div class="date-pill" id="topDate">—</div>
+  </div>
+</header>
+
+<div class="shell">
+  <nav class="sidebar">
+    <div class="nav-section-label">Overview</div>
+    <div class="nav-item active" onclick="go('dashboard',this)"><span class="nav-icon">⊞</span>Dashboard</div>
+    <div class="nav-section-label">Work</div>
+    <div class="nav-item" onclick="go('clients',this)"><span class="nav-icon">◎</span>Clients<span class="nav-count" id="nc">6</span></div>
+    <div class="nav-item" onclick="go('tasks',this)"><span class="nav-icon">◻</span>Tasks<span class="nav-count orange" id="nt">7</span></div>
+    <div class="nav-item" onclick="go('calendar',this)"><span class="nav-icon">◫</span>Content Cal<span class="nav-count green" id="np">6</span></div>
+    <div class="nav-item" onclick="go('gantt',this)"><span class="nav-icon">▦</span>Timeline</div>
+  </nav>
+
+  <main class="main">
+
+    <!-- DASHBOARD -->
+    <div class="view active" id="v-dashboard">
+      <div class="page-header">
+        <div>
+          <div class="page-title" id="greeting">Good morning, Fady.</div>
+          <div class="page-sub" id="dash-sub">Loading...</div>
+        </div>
+        <button class="btn" onclick="openModal('task')">+ Add Task</button>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="stat-label">Active Clients</div><div class="stat-icon ic-green">🤝</div><div class="stat-val" id="s-clients">6</div><div class="stat-detail"><span class="badge bn" id="s-tiers">3H · 3M · 0L</span></div></div>
+        <div class="stat"><div class="stat-label">Open Tasks</div><div class="stat-icon ic-orange">📋</div><div class="stat-val" id="s-tasks">7</div><div class="stat-detail"><span class="badge bo" id="s-overdue">1 overdue</span></div></div>
+
+
+      </div>
+      <div class="grid2">
+        <div class="card">
+          <div class="card-header"><span class="card-title">Urgent Tasks</span><span class="card-link" onclick="go('tasks',document.querySelectorAll('.nav-item')[2])">View all →</span></div>
+          <div id="dash-urgent"></div>
+        </div>
+        <div class="card">
+          <div class="card-header"><span class="card-title">Client Health</span></div>
+          <div id="dash-health"></div>
+        </div>
+      </div>
+
+
+      <!-- AI TASK FEED -->
+      <div class="ai-feed-wrap">
+        <div class="ai-feed-header">
+          <div class="ai-feed-title">
+            ✦ AI Task Feed
+            <span class="ai-badge">Claude</span>
+          </div>
+          <span style="font-size:11px;color:#aaa">Type a task — I will set the due date and urgency</span>
+        </div>
+        <div class="ai-input-row">
+          <input class="ai-input" id="ai-input" placeholder="e.g. Write Royal Tools Instagram caption for new CNC machine" onkeydown="if(event.key===&apos;Enter&apos;) aiAddTask()">
+          <button class="btn-ai" id="ai-btn" onclick="aiAddTask()">&#10022; Add with AI</button>
+        </div>
+        <div class="ai-feed-list" id="ai-feed-list">
+          <div class="ai-empty">No AI tasks yet — type something above to get started</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CLIENTS -->
+    <div class="view" id="v-clients">
+      <div class="page-header">
+        <div><div class="page-title">Clients</div><div class="page-sub" id="clients-sub">6 active accounts</div></div>
+        <button class="btn" onclick="openModal('client')">+ Add Client</button>
+      </div>
+      <div class="card">
+        <table class="client-table">
+          <thead><tr><th>Client</th><th>Tier</th><th>Status</th><th>Market</th><th>Progress</th><th>Next Action</th></tr></thead>
+          <tbody id="client-tbody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- TASKS -->
+    <div class="view" id="v-tasks">
+      <div class="page-header">
+        <div><div class="page-title">Tasks</div><div class="page-sub" id="tasks-sub">—</div></div>
+        <button class="btn" onclick="openModal('task')">+ Add Task</button>
+      </div>
+      <div class="grid2-eq">
+        <div class="card"><div class="card-header"><span class="card-title">🔴 Urgent</span></div><div id="t-urgent"></div></div>
+        <div class="card"><div class="card-header"><span class="card-title">📋 Backlog</span></div><div id="t-backlog"></div></div>
+      </div>
+      <div class="card" id="t-done-card" style="display:none">
+        <div class="card-header"><span class="card-title" style="color:#aaa">✓ Done</span></div>
+        <div id="t-done"></div>
+      </div>
+    </div>
+
+    <!-- CALENDAR -->
+    <div class="view" id="v-calendar">
+      <div class="page-header">
+        <div><div class="page-title">Content Calendar</div><div class="page-sub" id="cal-label">—</div></div>
+        <div style="display:flex;gap:8px">
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(-1)">← Prev</button>
+          <button class="btn btn-outline btn-sm" onclick="changeMonth(1)">Next →</button>
+          <button class="btn btn-sm" onclick="openModal('post')">+ Post</button>
+        </div>
+      </div>
+      <div class="card"><div class="cal-grid" id="cal-grid"></div></div>
+    </div>
+
+    <!-- CLIENT TIMELINE -->
+    <div class="view" id="v-client-timeline">
+      <div id="client-timeline-content"></div>
+    </div>
+
+    <!-- GANTT -->
+    <div class="view" id="v-gantt">
+      <div class="page-header">
+        <div><div class="page-title">Timeline</div><div class="page-sub">All tasks across all clients</div></div>
+        <div style="display:flex;gap:8px;align-items:center">
+          <button class="btn btn-outline btn-sm" onclick="ganttShift(-1)">← Back</button>
+          <span style="font-size:12px;color:#888;font-weight:500" id="gantt-range-label"></span>
+          <button class="btn btn-outline btn-sm" onclick="ganttShift(1)">Forward →</button>
+        </div>
+      </div>
+      <div class="gantt-wrap">
+        <div class="gantt-scroll">
+          <div class="gantt-grid" id="gantt-grid"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- AI COMMAND BAR -->
+<div class="ai-cmd-bar">
+  <span style="font-size:16px">✦</span>
+  <input class="ai-cmd-input" id="ai-cmd-input" 
+    placeholder='Try: "Royal Tools video due in 3 days" or "mark invoice INV-002 as paid" or "add urgent task for I&G"'
+    onkeydown="if(event.key==='Enter') runAICommand()">
+  <span class="ai-cmd-hint">AI controls everything</span>
+  <button class="ai-cmd-btn" id="ai-cmd-btn" onclick="runAICommand()">✦ Go</button>
+</div>
+
+<!-- AI RESULTS OVERLAY -->
+<div class="ai-overlay" id="ai-overlay" onclick="closeAIOverlay(event)">
+  <div class="ai-result-panel" onclick="event.stopPropagation()">
+    <div class="ai-result-header">
+      <div class="ai-result-title">✦ <span id="ai-result-title">AI understood this</span></div>
+      <button class="ai-close" onclick="closeAIOverlay()">✕ Close</button>
+    </div>
+    <div id="ai-result-body"></div>
+    <div class="ai-confirm-row">
+      <button class="ai-dismiss-btn" onclick="closeAIOverlay()">Cancel</button>
+      <button class="ai-confirm-btn" id="ai-confirm-btn" onclick="executeAIActions()">✓ Apply All Changes</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="overlay" onclick="closeModal(event)">
+  <div class="modal" onclick="event.stopPropagation()">
+    <div class="modal-title" id="modal-title">Add</div>
+    <div id="modal-body"></div>
+    <div class="modal-actions">
+      <button class="btn btn-outline" onclick="closeModal()">Cancel</button>
+      <button class="btn btn-purple" onclick="saveModal()">Save</button>
+    </div>
+  </div>
+</div>
+
+<script>
+var S = {
+  clients: [
+    {id:1,name:'Ignite & Grow',tier:'high',status:'active',market:'DACH / GCC',progress:75,nextAction:'Hero video brief'},
+    {id:2,name:'Royal Tools Egypt',tier:'high',status:'active',market:'Egypt',progress:60,nextAction:'Founder video review'},
+    {id:3,name:'ConsultoPlus',tier:'high',status:'review',market:'DACH',progress:45,nextAction:'LinkedIn strategy call'},
+    {id:4,name:'Black Horse Factory',tier:'mid',status:'active',market:'Egypt',progress:80,nextAction:'Deliver company profile'},
+    {id:5,name:'El Pharaana',tier:'mid',status:'active',market:'Egypt',progress:55,nextAction:'Arabic captions batch'},
+    {id:6,name:'Alpera',tier:'mid',status:'idle',market:'Egypt / GCC',progress:30,nextAction:'Follow up'}
+  ],
+  tasks: [
+    {id:1,text:'I&G hero video brief',client:'I&G',due:'2026-04-07',urgent:true,done:false},
+    {id:2,text:'Royal Tools founder script final',client:'Royal Tools',due:'2026-04-08',urgent:true,done:false},
+    {id:3,text:'BHF company profile delivery',client:'BHF',due:'2026-04-09',urgent:true,done:false},
+    {id:4,text:'Alpera follow-up message',client:'Alpera',due:'2026-04-06',urgent:true,done:false},
+    {id:5,text:'ConsultoPlus LinkedIn post batch',client:'ConsultoPlus',due:'2026-04-10',urgent:false,done:false},
+    {id:6,text:'El Pharaana April captions',client:'El Pharaana',due:'2026-04-12',urgent:false,done:false},
+    {id:7,text:'I&G brand book PDF export',client:'I&G',due:'2026-04-15',urgent:false,done:false}
+  ],
+  posts: [
+    {id:1,date:'2026-04-07',client:'I&G',platform:'li',text:'Brand launch teaser'},
+    {id:2,date:'2026-04-08',client:'Royal Tools',platform:'ig',text:'Factory reel'},
+    {id:3,date:'2026-04-09',client:'BHF',platform:'fb',text:'Company profile reveal'},
+    {id:4,date:'2026-04-10',client:'ConsultoPlus',platform:'li',text:'Thought leadership'},
+    {id:5,date:'2026-04-12',client:'El Pharaana',platform:'ig',text:'Product caption'},
+    {id:6,date:'2026-04-14',client:'I&G',platform:'li',text:'Campaign post #1'}
+  ],
+  team: ['Fady','Aya','Paula','Tefa','Ra2of','Sanad'],
+
+  stageTemplate: [
+    {name:'Onboarding Questionnaire', minDays:1, milestone:false},
+    {name:'First Proposal & Quotation', minDays:3, milestone:false},
+    {name:'Analysis & Strategy', minDays:3, milestone:false},
+    {name:'Mood Board', minDays:1, milestone:false},
+    {name:'Branding', minDays:7, milestone:false},
+    {name:'Branding Deliverables', minDays:5, milestone:false},
+    {name:'Content Plan', minDays:5, milestone:false},
+    {name:'Deliver Phase 01', minDays:5, milestone:true},
+    {name:'Deliver Phase 02', minDays:5, milestone:false},
+    {name:'Media Plan', minDays:2, milestone:false},
+    {name:'Media Buying', minDays:1, milestone:false},
+    {name:'Reports', minDays:2, milestone:false},
+    {name:'Notes', minDays:1, milestone:false}
+  ],
+
+  timelines: {
+    1: [
+      {name:'Onboarding Questionnaire', minDays:1, due:'2026-04-04', assignee:'Fady', fileLink:'I&G_BrandGuidelines_2026_v03.pdf', status:'done', milestone:false},
+      {name:'First Proposal & Quotation', minDays:3, due:'2026-04-10', assignee:'Aya', fileLink:'', status:'done', milestone:false},
+      {name:'Analysis & Strategy', minDays:3, due:'2026-04-16', assignee:'Paula', fileLink:'', status:'done', milestone:false},
+      {name:'Mood Board', minDays:1, due:'2026-04-22', assignee:'Tefa', fileLink:'', status:'done', milestone:false},
+      {name:'Branding', minDays:7, due:'2026-04-28', assignee:'Ra2of', fileLink:'', status:'in-progress', milestone:false},
+      {name:'Branding Deliverables', minDays:5, due:'2026-05-04', assignee:'Sanad', fileLink:'', status:'pending', milestone:false},
+      {name:'Content Plan', minDays:5, due:'2026-05-10', assignee:'Fady', fileLink:'', status:'pending', milestone:false},
+      {name:'Deliver Phase 01', minDays:5, due:'', assignee:'', fileLink:'', status:'pending', milestone:true},
+      {name:'Deliver Phase 02', minDays:5, due:'', assignee:'', fileLink:'', status:'pending', milestone:false},
+      {name:'Media Plan', minDays:2, due:'', assignee:'', fileLink:'', status:'pending', milestone:false},
+      {name:'Media Buying', minDays:1, due:'', assignee:'', fileLink:'', status:'pending', milestone:false},
+      {name:'Reports', minDays:2, due:'', assignee:'', fileLink:'', status:'pending', milestone:false},
+      {name:'Notes', minDays:1, due:'', assignee:'', fileLink:'', status:'pending', milestone:false}
+    ]
+  },
+
+  invoices: [
+    {id:1,invoice_no:'INV-001',client:'Ignite & Grow',project:'Brand Launch Campaign',service:'Branding',amount:15000,issue_date:'2026-04-01',due_date:'2026-04-15',status:'paid',notes:'Hero video + brand book'},
+    {id:2,invoice_no:'INV-002',client:'Royal Tools Egypt',project:'Founder Video',service:'Content',amount:12000,issue_date:'2026-04-01',due_date:'2026-04-15',status:'pending',notes:'Arabic founder script + video direction'},
+    {id:3,invoice_no:'INV-003',client:'ConsultoPlus',project:'LinkedIn Strategy',service:'Content',amount:18000,issue_date:'2026-03-01',due_date:'2026-03-15',status:'paid',notes:'Monthly retainer - March'},
+    {id:4,invoice_no:'INV-004',client:'Black Horse Factory',project:'Company Profile',service:'Branding',amount:8000,issue_date:'2026-04-01',due_date:'2026-04-20',status:'pending',notes:'A4 print profile - red/black'},
+    {id:5,invoice_no:'INV-005',client:'El Pharaana',project:'Social Media Captions',service:'Content',amount:5000,issue_date:'2026-03-15',due_date:'2026-03-31',status:'overdue',notes:'Arabic captions for oil filtration products'},
+    {id:6,invoice_no:'INV-006',client:'Alpera',project:'Fragrance Social Media',service:'Content',amount:6000,issue_date:'2026-03-01',due_date:'2026-03-20',status:'paid',notes:'Monthly content package'}
+  ]
+};
+
+var SHEETS_URL = 'https://script.google.com/macros/s/AKfycbwZZhHJ0EM1J7zdTsgsGrJEJyY-flVw07HcE9jIfXvdfOGnJze_272wAcEnblMhOAmx/exec';
+
+var saved = localStorage.getItem('agencyOS_v3');
+if(saved){ try{ S = JSON.parse(saved); }catch(e){} }
+
+var calMonth = new Date(2026,3,1);
+var currentModal = null;
+var syncTimeout = null;
+var isSyncing = false;
+
+function save(){
+  localStorage.setItem('agencyOS_v3', JSON.stringify(S));
+  // Debounce sync to sheets — wait 1.5s after last change
+  if(syncTimeout) clearTimeout(syncTimeout);
+  syncTimeout = setTimeout(syncToSheets, 1500);
+}
+
+function setSyncStatus(status){
+  var el = document.getElementById('sync-status');
+  if(!el) return;
+  var icons = { syncing:'⟳', ok:'✓', error:'✕', idle:'○' };
+  var colors = { syncing:'#6c63ff', ok:'#34c97a', error:'#f06464', idle:'#bbb' };
+  el.textContent = icons[status] + ' ' + (status==='syncing'?'Syncing...':status==='ok'?'Saved to Sheets':status==='error'?'Sync failed':'Google Sheets');
+  el.style.color = colors[status];
+  if(status==='syncing') el.style.animation = 'spin 1s linear infinite';
+  else el.style.animation = 'none';
+}
+
+function syncToSheets(){
+  setSyncStatus('syncing');
+  var payload = {
+    clients:   S.clients   || [],
+    tasks:     S.tasks     || [],
+    posts:     S.posts     || [],
+    invoices:  S.invoices  || [],
+    team:      S.team      || [],
+    timelines: S.timelines || {}
+  };
+  // Use no-cors mode to bypass CORS restriction from file://
+  fetch(SHEETS_URL, {
+    method: 'POST',
+    mode: 'no-cors',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action: 'save', payload: payload })
+  })
+  .then(function(){
+    // no-cors returns opaque response — assume success
+    setSyncStatus('ok');
+    setTimeout(function(){ setSyncStatus('idle'); }, 3000);
+  })
+  .catch(function(){ setSyncStatus('error'); setTimeout(function(){ setSyncStatus('idle'); }, 3000); });
+}
+
+function loadFromSheets(){
+  setSyncStatus('syncing');
+  // Use JSONP to bypass CORS — inject a script tag that calls our callback
+  window._sheetsLoadCallback = function(d){
+    var hasValidData = d.clients && d.clients.length > 0 && d.clients[0] && d.clients[0].name && d.clients[0].name.length > 0;
+    if(hasValidData){
+      var localTimelines = S.timelines || {};
+      var localTeam = S.team || [];
+      var localStageTemplate = S.stageTemplate || [];
+      S = d;
+      S.timelines = Object.keys(localTimelines).length > 0 ? localTimelines : (S.timelines || {});
+      S.team = localTeam.length > 0 ? localTeam : (S.team || []);
+      S.stageTemplate = localStageTemplate.length > 0 ? localStageTemplate : (S.stageTemplate || []);
+      localStorage.setItem('agencyOS_v3', JSON.stringify(S));
+      renderDash();
+      setSyncStatus('ok');
+      setTimeout(function(){ setSyncStatus('idle'); }, 3000);
+    } else {
+      setSyncStatus('idle');
+      syncToSheets();
+    }
+    // Clean up script tag
+    var old = document.getElementById('jsonp-loader');
+    if(old) old.remove();
+  };
+  var script = document.createElement('script');
+  script.id = 'jsonp-loader';
+  script.onerror = function(){
+    setSyncStatus('error');
+    setTimeout(function(){ setSyncStatus('idle'); }, 3000);
+    this.remove();
+  };
+  script.src = SHEETS_URL + '?action=load&callback=_sheetsLoadCallback';
+  document.head.appendChild(script);
+}
+
+function setupSheets(){
+  setSyncStatus('syncing');
+  fetch(SHEETS_URL, {
+    method: 'POST',
+    headers: { 'Content-Type': 'text/plain' },
+    body: JSON.stringify({ action: 'setup' })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(){ syncToSheets(); })
+  .catch(function(){ setSyncStatus('error'); });
+}
+
+
+
+var PLAT_CLASS = {li:'cp-li',ig:'cp-ig',fb:'cp-fb',tw:'cp-tw'};
+var INV_BADGE = {paid:'badge bg',pending:'badge bo',overdue:'badge br'};
+var TIER_BAR = {high:'bf-high',mid:'bf-mid',low:'bf-low'};
+var STATUS_DOT = {active:'sd-active',review:'sd-review',idle:'sd-idle'};
+var MONTHS = ['January','February','March','April','May','June','July','August','September','October','November','December'];
+var DAY_KEYS = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+var DAY_FULL = ['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
+
+function fmtDate(s){
+  var d = new Date(s);
+  return d.toLocaleDateString('en-GB',{day:'numeric',month:'short'});
+}
+
+function go(v, el){
+  // Save timeline data before navigating away
+  if(currentClientId && document.getElementById('stage-row-0')) saveTimelineFromDOM();
+  document.querySelectorAll('.view').forEach(function(x){ x.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(x){ x.classList.remove('active'); });
+  var view = document.getElementById('v-'+v);
+  if(view) view.classList.add('active');
+  if(el && el.classList) el.classList.add('active');
+  render(v);
+}
+
+function render(v){
+  if(v==='dashboard') renderDash();
+  if(v==='clients') renderClients();
+  if(v==='tasks') renderTasks();
+  if(v==='calendar') renderCal();
+  if(v==='gantt') renderGantt();
+}
+
+function renderDash(){
+  var n = new Date();
+  var h = n.getHours();
+  var todayFull = DAY_FULL[n.getDay()];
+  var todayKey = DAY_KEYS[n.getDay()];
+
+  var greet = h < 12 ? 'Good morning' : h < 17 ? 'Good afternoon' : 'Good evening';
+  document.getElementById('greeting').textContent = greet + ', Fady.';
+  document.getElementById('topDate').textContent = n.toLocaleDateString('en-GB',{weekday:'short',day:'numeric',month:'short',year:'numeric'});
+
+  var open = S.tasks.filter(function(t){ return !t.done; });
+  var overdue = S.tasks.filter(function(t){ return !t.done && new Date(t.due) < n; });
+  var paid = S.invoices.filter(function(i){ return i.status==='paid'; }).reduce(function(a,b){ return a+b.amount; },0);
+  var pend = S.invoices.filter(function(i){ return i.status==='pending'; }).reduce(function(a,b){ return a+b.amount; },0);
+  var ht = S.clients.filter(function(c){ return c.tier==='high'; }).length;
+  var mt = S.clients.filter(function(c){ return c.tier==='mid'; }).length;
+  var lt = S.clients.filter(function(c){ return c.tier==='low'; }).length;
+
+  document.getElementById('dash-sub').textContent = todayFull + ' — ' + open.length + ' open tasks · ' + overdue.length + ' overdue';
+  document.getElementById('s-clients').textContent = S.clients.length;
+  document.getElementById('s-tiers').textContent = ht+'H · '+mt+'M · '+lt+'L';
+  document.getElementById('s-tasks').textContent = open.length;
+  document.getElementById('s-overdue').textContent = overdue.length + ' overdue';
+  document.getElementById('nc').textContent = S.clients.length;
+  document.getElementById('nt').textContent = open.length;
+
+  var urgent = S.tasks.filter(function(t){ return !t.done && t.urgent; });
+  document.getElementById('dash-urgent').innerHTML = urgent.length
+    ? urgent.map(taskRowHTML).join('')
+    : '<div class="empty">All clear 🎉</div>';
+
+  document.getElementById('dash-health').innerHTML = S.clients.map(function(c){
+    return '<div class="health-row"><div class="health-top"><span class="health-name">'+c.name+'</span><span class="tier-badge t-'+c.tier+'">'+c.tier+'</span></div><div class="bar"><div class="bar-fill '+TIER_BAR[c.tier]+'" style="width:'+c.progress+'%"></div></div></div>';
+  }).join('');
+
+
+}
+
+function taskRowHTML(t){
+  var ov = !t.done && new Date(t.due) < new Date();
+  return '<div class="task-row">'
+    +'<div class="check '+(t.done?'done':'')+'" onclick="toggleTask('+t.id+')">'+(t.done?'✓':'')+'</div>'
+    +'<span class="task-text '+(t.done?'done':'')+'">'+t.text+'</span>'
+    +'<span class="tag">'+t.client+'</span>'
+    +'<span class="due '+(ov?'ov':'')+'">'+fmtDate(t.due)+'</span>'
+    +'</div>';
+}
+
+function toggleTask(id){
+  var t = S.tasks.find(function(x){ return x.id===id; });
+  if(t){ t.done=!t.done; save(); renderTasks(); renderDash(); }
+}
+
+function renderClients(){
+  document.getElementById('clients-sub').textContent = S.clients.length + ' active accounts';
+  document.getElementById('client-tbody').innerHTML = S.clients.map(function(c){
+    var stages = S.timelines[c.id] || [];
+    var done = stages.filter(function(s){ return s.status==='done'; }).length;
+    var total = stages.length;
+    var progressBar = total > 0 ? Math.round((done/total)*100) : c.progress;
+    return '<tr style="cursor:pointer" onclick="openClientTimeline('+c.id+')">'
+      +'<td><div class="client-name">'+c.name+'</div><div style="font-size:11px;color:#aaa;margin-top:2px">Click to view project timeline</div></td>'
+      +'<td><span class="tier-badge t-'+c.tier+'">'+c.tier+'</span></td>'
+      +'<td><div class="status-row"><span class="sdot '+(STATUS_DOT[c.status]||'sd-idle')+'"></span>'+c.status+'</div></td>'
+      +'<td style="color:#aaa">'+c.market+'</td>'
+      +'<td style="width:130px">'
+      +'<div style="display:flex;justify-content:space-between;margin-bottom:4px"><span style="font-size:11px;color:#aaa">'+progressBar+'%</span><span style="font-size:10px;color:#aaa">'+done+'/'+total+' stages</span></div>'
+      +'<div class="bar"><div class="bar-fill '+TIER_BAR[c.tier]+'" style="width:'+progressBar+'%"></div></div>'
+      +'</td>'
+      +'<td style="color:#aaa">'+c.nextAction+'</td>'
+      +'</tr>';
+  }).join('');
+}
+
+function renderTasks(){
+  var open = S.tasks.filter(function(t){ return !t.done; });
+  var done = S.tasks.filter(function(t){ return t.done; });
+  document.getElementById('tasks-sub').textContent = open.length+' open · '+done.length+' done';
+  var urg = S.tasks.filter(function(t){ return !t.done && t.urgent; });
+  var back = S.tasks.filter(function(t){ return !t.done && !t.urgent; });
+  document.getElementById('t-urgent').innerHTML = urg.length ? urg.map(taskRowHTML).join('') : '<div class="empty">No urgent tasks</div>';
+  document.getElementById('t-backlog').innerHTML = back.length ? back.map(taskRowHTML).join('') : '<div class="empty">Backlog clear ✨</div>';
+  document.getElementById('t-done').innerHTML = done.map(taskRowHTML).join('');
+  document.getElementById('t-done-card').style.display = done.length ? 'block' : 'none';
+}
+
+function renderCal(){
+  var y = calMonth.getFullYear(), m = calMonth.getMonth();
+  document.getElementById('cal-label').textContent = MONTHS[m] + ' ' + y;
+  var days = ['Sun','Mon','Tue','Wed','Thu','Fri','Sat'];
+  var n = new Date();
+  var html = days.map(function(d){ return '<div class="cal-header-cell">'+d+'</div>'; }).join('');
+  var first = new Date(y,m,1).getDay();
+  var total = new Date(y,m+1,0).getDate();
+  var prev = new Date(y,m,0).getDate();
+  for(var i=first-1;i>=0;i--) html+='<div class="cal-day other"><div class="cal-date">'+(prev-i)+'</div></div>';
+  for(var d=1;d<=total;d++){
+    var ds = y+'-'+String(m+1).padStart(2,'0')+'-'+String(d).padStart(2,'0');
+    var isToday = n.getDate()===d && n.getMonth()===m && n.getFullYear()===y;
+    var dp = S.posts.filter(function(p){ return p.date===ds; });
+    html+='<div class="cal-day '+(isToday?'today-day':'')+'"><div class="cal-date '+(isToday?'today-num':'')+'">'+d+'</div>'
+      +dp.map(function(p){ return '<div class="cal-post '+(PLAT_CLASS[p.platform]||'cp-li')+'">'+p.client+': '+p.text+'</div>'; }).join('')
+      +'</div>';
+  }
+  var used = first+total;
+  var rem = used%7===0?0:7-(used%7);
+  for(var i=1;i<=rem;i++) html+='<div class="cal-day other"><div class="cal-date">'+i+'</div></div>';
+  document.getElementById('cal-grid').innerHTML = html;
+}
+
+function changeMonth(d){ calMonth.setMonth(calMonth.getMonth()+d); renderCal(); }
+
+function clientOptions(){
+  return S.clients.map(function(c){ return '<option value="'+c.name+'">'+c.name+'</option>'; }).join('');
+}
+
+function openModal(type){
+  currentModal = type;
+  var titles = {task:'Add Task',client:'Add Client',post:'Schedule Post',invoice:'Add Invoice'};
+  document.getElementById('modal-title').textContent = titles[type];
+  var today = new Date().toISOString().split('T')[0];
+  var co = clientOptions();
+  var bodies = {
+    task:'<div class="form-group"><label class="form-label">Task</label><input class="form-input" id="f-text" placeholder="What needs to be done?"></div>'
+      +'<div class="form-group"><label class="form-label">Client</label><select class="form-select" id="f-client">'+co+'</select></div>'
+      +'<div class="form-group"><label class="form-label">Due Date</label><input class="form-input" id="f-due" type="date" value="'+today+'"></div>'
+      +'<div class="form-group"><label class="form-label">Priority</label><select class="form-select" id="f-urgent"><option value="true">🔴 Urgent</option><option value="false">📋 Backlog</option></select></div>',
+    client:'<div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px">'
+      +'<div id="tog-new" onclick="setClientType(&quot;new&quot;)" style="padding:10px;border-radius:10px;border:2px solid #6c63ff;background:#f3eeff;text-align:center;cursor:pointer">'
+      +'<div style="font-size:16px;margin-bottom:3px">🆕</div><div style="font-size:12px;font-weight:700;color:#6c63ff">New Client</div>'
+      +'<div style="font-size:10px;color:#888;margin-top:2px">All stages pending</div></div>'
+      +'<div id="tog-running" onclick="setClientType(&quot;running&quot;)" style="padding:10px;border-radius:10px;border:2px solid #e8e8e4;background:#fff;text-align:center;cursor:pointer">'
+      +'<div style="font-size:16px;margin-bottom:3px">🔄</div><div style="font-size:12px;font-weight:700;color:#888">Running Client</div>'
+      +'<div style="font-size:10px;color:#888;margin-top:2px">Mark current stage</div></div>'
+      +'</div>'
+      +'<div class="form-group"><label class="form-label">Client Name</label><input class="form-input" id="f-name" placeholder="Company name"></div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+      +'<div class="form-group"><label class="form-label">Tier</label><select class="form-select" id="f-tier"><option value="high">High</option><option value="mid">Mid</option><option value="low">Low</option></select></div>'
+      +'<div class="form-group"><label class="form-label">Market</label><input class="form-input" id="f-market" placeholder="Egypt, DACH, GCC..."></div>'
+      +'</div>'
+      +'<div class="form-group"><label class="form-label">First Action</label><input class="form-input" id="f-next" placeholder="First thing to do"></div>'
+      +'<div id="running-stages" style="display:none">'
+      +'<div style="font-size:11px;font-weight:600;color:#aaa;text-transform:uppercase;letter-spacing:0.5px;margin-bottom:8px">Current Stage Progress</div>'
+      +'<div style="font-size:11px;color:#888;margin-bottom:10px">Click each stage to set its status:</div>'
+      +'<div id="stage-status-picker"></div>'
+      +'</div>',
+    post:'<div class="form-group"><label class="form-label">Client</label><select class="form-select" id="f-client">'+co+'</select></div>'
+      +'<div class="form-group"><label class="form-label">Platform</label><select class="form-select" id="f-platform"><option value="ig">Instagram</option><option value="li">LinkedIn</option><option value="fb">Facebook</option><option value="tw">Twitter/X</option></select></div>'
+      +'<div class="form-group"><label class="form-label">Date</label><input class="form-input" id="f-date" type="date" value="'+today+'"></div>'
+      +'<div class="form-group"><label class="form-label">Description</label><input class="form-input" id="f-text" placeholder="Brief description"></div>',
+    invoice:'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+      +'<div class="form-group"><label class="form-label">Invoice No.</label><input class="form-input" id="f-invno" placeholder="INV-007"></div>'
+      +'<div class="form-group"><label class="form-label">Client</label><select class="form-select" id="f-client">'+co+'</select></div>'
+      +'</div>'
+      +'<div class="form-group"><label class="form-label">Project Name</label><input class="form-input" id="f-project" placeholder="e.g. Brand Launch Campaign"></div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+      +'<div class="form-group"><label class="form-label">Service Type</label><select class="form-select" id="f-service"><option value="Branding">Branding</option><option value="Content">Content</option><option value="Ads">Ads / Media Buying</option><option value="Strategy">Strategy</option><option value="Video">Video</option><option value="Other">Other</option></select></div>'
+      +'<div class="form-group"><label class="form-label">Amount (EGP)</label><input class="form-input" id="f-amount" type="number" placeholder="10000"></div>'
+      +'</div>'
+      +'<div style="display:grid;grid-template-columns:1fr 1fr;gap:12px">'
+      +'<div class="form-group"><label class="form-label">Issue Date</label><input class="form-input" id="f-issue" type="date" value="'+today+'"></div>'
+      +'<div class="form-group"><label class="form-label">Due Date</label><input class="form-input" id="f-due2" type="date" value="'+today+'"></div>'
+      +'</div>'
+      +'<div class="form-group"><label class="form-label">Status</label><select class="form-select" id="f-status"><option value="pending">Pending</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></div>'
+      +'<div class="form-group"><label class="form-label">Notes / Deliverables</label><input class="form-input" id="f-notes" placeholder="e.g. Logo + brand guidelines"></div>'
+  };
+  document.getElementById('modal-body').innerHTML = bodies[type];
+  document.getElementById('overlay').classList.add('open');
+}
+
+function closeModal(e){
+  if(!e || e.target===document.getElementById('overlay')){
+    document.getElementById('overlay').classList.remove('open');
+    currentModal = null;
+  }
+}
+
+function gv(id){ var el=document.getElementById(id); return el?el.value:''; }
+
+function saveModal(){
+  if(currentModal==='task'){
+    var text=gv('f-text').trim(); if(!text) return;
+    S.tasks.push({id:Date.now(),text:text,client:gv('f-client'),due:gv('f-due'),urgent:gv('f-urgent')==='true',done:false});
+  }
+  if(currentModal==='client'){
+    var name=gv('f-name').trim(); if(!name) return;
+    var newId = Date.now();
+    S.clients.push({id:newId,name:name,tier:gv('f-tier'),status:'active',market:gv('f-market')||'—',progress:0,nextAction:gv('f-next')||'—'});
+    // Build timeline from template with statuses from picker
+    var stages = S.stageTemplate.map(function(s, idx){
+      var statusEl = document.getElementById('stage-pick-'+idx);
+      var status = statusEl ? statusEl.getAttribute('data-status') : 'pending';
+      return {name:s.name, minDays:s.minDays, due:'', assignee:'', fileLink:'', status:status||'pending', milestone:s.milestone||false};
+    });
+    S.timelines[newId] = stages;
+  }
+  if(currentModal==='post'){
+    S.posts.push({id:Date.now(),client:gv('f-client'),platform:gv('f-platform'),date:gv('f-date'),text:gv('f-text')||'Post'});
+  }
+  if(currentModal==='invoice'){
+    var amt=parseFloat(gv('f-amount')); if(!amt) return;
+    var invCount = S.invoices.length + 1;
+    var invNo = gv('f-invno') || ('INV-'+String(invCount).padStart(3,'0'));
+    S.invoices.push({
+      id:Date.now(),
+      invoice_no: invNo,
+      client: gv('f-client'),
+      project: gv('f-project') || '--',
+      service: gv('f-service') || 'Other',
+      amount: amt,
+      issue_date: gv('f-issue') || new Date().toISOString().split('T')[0],
+      due_date: gv('f-due2') || '',
+      status: gv('f-status'),
+      notes: gv('f-notes') || ''
+    });
+  }
+  if(currentModal==='invoice_ai'){
+    var amt=parseFloat(document.getElementById('f-inv-amount').value); if(!amt) return;
+    S.invoices.push({
+      id: Date.now(),
+      invoice_no: document.getElementById('f-inv-no').value,
+      client: document.getElementById('f-inv-client').value,
+      project: document.getElementById('f-inv-project').value || '--',
+      service: document.getElementById('f-inv-service').value || 'Other',
+      amount: amt,
+      issue_date: document.getElementById('f-inv-issue').value || new Date().toISOString().split('T')[0],
+      due_date: document.getElementById('f-inv-due').value || '',
+      status: document.getElementById('f-inv-status').value,
+      notes: document.getElementById('f-inv-notes').value || ''
+    });
+  }
+  save(); closeModal(); renderDash();
+}
+
+// ── AI TASK FEED ─────────────────────────────────
+var aiFeedItems = [];
+
+function aiAddTask(){
+  var input = document.getElementById('ai-input');
+  var text = input.value.trim();
+  if(!text) return;
+  
+  var btn = document.getElementById('ai-btn');
+  btn.disabled = true;
+  btn.textContent = 'Thinking...';
+  input.disabled = true;
+  
+  // Show thinking indicator
+  var list = document.getElementById('ai-feed-list');
+  var thinkId = 'think-'+Date.now();
+  var thinkEl = document.createElement('div');
+  thinkEl.className = 'ai-thinking';
+  thinkEl.id = thinkId;
+  thinkEl.innerHTML = '<div class="dots"><span></span><span></span><span></span></div><span>Analysing your task...</span>';
+  if(list.querySelector('.ai-empty')) list.innerHTML = '';
+  list.insertBefore(thinkEl, list.firstChild);
+  
+  // Build context about current state
+  var clientNames = S.clients.map(function(c){ return c.name + ' ('+c.tier+' tier, market: '+c.market+')'; }).join(', ');
+  var existingTasks = S.tasks.filter(function(t){ return !t.done; }).map(function(t){ return t.text + ' due '+t.due; }).join('; ');
+  var today = new Date().toISOString().split('T')[0];
+  
+      var prompt = [
+    'You are an agency task manager for Fady, a solo creative agency owner in Egypt. Today is '+today+'.',
+    'His clients: '+clientNames,
+    'Existing open tasks: '+existingTasks,
+    'New task to analyse: "'+text+'"',
+    'Based on the task description and context, respond ONLY with a JSON object (no markdown, no explanation) with these exact fields:',
+    '{ "task": "clean concise task title (max 60 chars)", "client": "best matching client name from the list or Unknown", "due": "YYYY-MM-DD format", "urgent": true or false, "reason": "one short sentence explaining your decision" }',
+    'Rules: content/copy tasks=3-5 days, strategy/briefs=5-7 days, reports=2-3 days, delivery/export=1-2 days, follow-ups=1 day. urgent=true if client-facing, delivery, or revenue-related.'
+  ].join(' ');
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 300,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    document.getElementById(thinkId).remove();
+    btn.disabled = false;
+    btn.textContent = '✦ Add with AI';
+    input.disabled = false;
+    input.value = '';
+    
+    var raw = '';
+    if(data.content && data.content[0] && data.content[0].text){
+      raw = data.content[0].text.trim();
+    }
+    // Strip markdown fences if present
+    if(raw.indexOf('```')>-1){ var m=raw.match(/```(?:json)?\n?([\s\S]*?)\n?```/); if(m) raw=m[1].trim(); }
+    
+    var parsed;
+    try{ parsed = JSON.parse(raw); } catch(e){ 
+      parsed = { task: text, client: 'Unknown', due: addDays(new Date(),3), urgent: false, reason: 'Could not parse AI response — defaults used.' };
+    }
+    
+    var itemId = 'feed-'+Date.now();
+    aiFeedItems.unshift({ id: itemId, parsed: parsed, original: text, accepted: false });
+    renderFeedItem(itemId, parsed, list);
+  })
+  .catch(function(err){
+    document.getElementById(thinkId).remove();
+    btn.disabled = false;
+    btn.textContent = '✦ Add with AI';
+    input.disabled = false;
+    
+    // Fallback: smart local logic
+    var fallback = localAI(text);
+    var itemId = 'feed-'+Date.now();
+    aiFeedItems.unshift({ id: itemId, parsed: fallback, original: text, accepted: false });
+    renderFeedItem(itemId, fallback, list);
+  });
+}
+
+function addDays(date, n){
+  var d = new Date(date);
+  d.setDate(d.getDate()+n);
+  return d.toISOString().split('T')[0];
+}
+
+function localAI(text){
+  var t = text.toLowerCase();
+  var clientMatch = 'Unknown';
+  S.clients.forEach(function(c){
+    var name = c.name.toLowerCase();
+    var words = name.split(' ');
+    words.forEach(function(w){ if(w.length>2 && t.indexOf(w)>-1) clientMatch = c.name; });
+  });
+  var daysAhead = 4;
+  var urgent = false;
+  var reason = 'Standard content task — 4 day window.';
+  if(t.indexOf('deliver')>-1||t.indexOf('export')>-1||t.indexOf('send')>-1){ daysAhead=1; urgent=true; reason='Delivery task — due tomorrow, marked urgent.'; }
+  else if(t.indexOf('follow')>-1||t.indexOf('reply')>-1){ daysAhead=1; urgent=false; reason='Follow-up task — due tomorrow.'; }
+  else if(t.indexOf('brief')>-1||t.indexOf('strategy')>-1){ daysAhead=6; urgent=false; reason='Strategy task — 6 day window, not urgent.'; }
+  else if(t.indexOf('report')>-1||t.indexOf('invoice')>-1){ daysAhead=2; urgent=true; reason='Admin/finance task — 2 days, marked urgent.'; }
+  else if(t.indexOf('caption')>-1||t.indexOf('post')>-1||t.indexOf('copy')>-1){ daysAhead=4; urgent=false; reason='Content task — standard 4 day window.'; }
+  else if(t.indexOf('video')>-1||t.indexOf('script')>-1){ daysAhead=5; urgent=true; reason='Video/script work for high-tier client — urgent.'; }
+  return { task: text, client: clientMatch, due: addDays(new Date(), daysAhead), urgent: urgent, reason: reason };
+}
+
+function renderFeedItem(itemId, p, list){
+  var el = document.createElement('div');
+  el.className = 'feed-item';
+  el.id = itemId;
+
+  var avatar = document.createElement('div');
+  avatar.className = 'feed-avatar';
+  avatar.textContent = '\u2736';
+
+  var body = document.createElement('div');
+  body.className = 'feed-body';
+
+  var taskText = document.createElement('div');
+  taskText.className = 'feed-task-text';
+  taskText.textContent = p.task;
+
+  var meta = document.createElement('div');
+  meta.className = 'feed-meta';
+
+  var cBadge = document.createElement('span');
+  cBadge.className = 'tag';
+  cBadge.style.fontSize = '11px';
+  cBadge.textContent = p.client;
+
+  var dBadge = document.createElement('span');
+  dBadge.className = 'due';
+  dBadge.style.fontSize = '11px';
+  dBadge.textContent = fmtDate(p.due);
+
+  var uBadge = document.createElement('span');
+  uBadge.className = p.urgent ? 'badge br' : 'badge bn';
+  uBadge.style.fontSize = '10px';
+  uBadge.textContent = p.urgent ? '\ud83d\udd34 Urgent' : '\ud83d\udccb Backlog';
+
+  meta.appendChild(cBadge);
+  meta.appendChild(dBadge);
+  meta.appendChild(uBadge);
+
+  var reasonEl = document.createElement('div');
+  reasonEl.className = 'feed-reason';
+  reasonEl.textContent = p.reason;
+
+  var actions = document.createElement('div');
+  actions.className = 'feed-actions';
+
+  var acceptBtn = document.createElement('button');
+  acceptBtn.className = 'btn-accept';
+  acceptBtn.textContent = '\u2713 Add to Tasks';
+  (function(id, btn){ acceptBtn.onclick = function(){ acceptFeedItem(id, btn); }; })(itemId, acceptBtn);
+
+  var rejectBtn = document.createElement('button');
+  rejectBtn.className = 'btn-reject';
+  rejectBtn.textContent = '\u2715 Dismiss';
+  (function(id){ rejectBtn.onclick = function(){ rejectFeedItem(id); }; })(itemId);
+
+  actions.appendChild(acceptBtn);
+  actions.appendChild(rejectBtn);
+  body.appendChild(taskText);
+  body.appendChild(meta);
+  body.appendChild(reasonEl);
+  body.appendChild(actions);
+  el.appendChild(avatar);
+  el.appendChild(body);
+  list.insertBefore(el, list.firstChild);
+}
+
+
+function acceptFeedItem(itemId, btn){
+  var item = aiFeedItems.find(function(x){ return x.id===itemId; });
+  if(!item || item.accepted) return;
+  item.accepted = true;
+  
+  S.tasks.push({
+    id: Date.now(),
+    text: item.parsed.task,
+    client: item.parsed.client,
+    due: item.parsed.due,
+    urgent: item.parsed.urgent,
+    done: false
+  });
+  save();
+  renderDash();
+  
+  // Update button state
+  var actions = btn.parentElement;
+  actions.innerHTML = '<div class="feed-added">✓ Added to tasks</div>';
+}
+
+function rejectFeedItem(itemId){
+  var el = document.getElementById(itemId);
+  if(el){ el.style.opacity='0'; el.style.transition='opacity 0.2s'; setTimeout(function(){ el.remove(); }, 200); }
+  aiFeedItems = aiFeedItems.filter(function(x){ return x.id!==itemId; });
+  if(document.getElementById('ai-feed-list').children.length===0){
+    document.getElementById('ai-feed-list').innerHTML = '<div class="ai-empty">No AI tasks yet — type something above to get started</div>';
+  }
+}
+
+function saveTimelineFromDOM(){
+  // Sweep all visible timeline rows and save their current DOM values
+  if(!currentClientId || !S.timelines[currentClientId]) return;
+  var stages = S.timelines[currentClientId];
+  stages.forEach(function(stage, idx){
+    var row = document.getElementById('stage-row-'+idx);
+    if(!row) return;
+    var dueInput  = row.querySelector('.due-input');
+    var assignSel = row.querySelector('.assignee-select');
+    var fileInput = row.querySelector('.file-link-input');
+    if(dueInput)  stage.due      = dueInput.value  || stage.due;
+    if(assignSel && assignSel.value) stage.assignee = assignSel.value;
+    if(fileInput) stage.fileLink  = fileInput.value || stage.fileLink;
+  });
+  save();
+}
+
+function goClients(){
+  saveTimelineFromDOM(); // Save before navigating away
+  document.querySelectorAll('.view').forEach(function(x){ x.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(x){ x.classList.remove('active'); });
+  var view = document.getElementById('v-clients');
+  if(view) view.classList.add('active');
+  var navItems = document.querySelectorAll('.nav-item');
+  navItems.forEach(function(n){ if(n.textContent.indexOf('Clients') > -1) n.classList.add('active'); });
+  renderClients();
+}
+
+var currentClientType = 'new';
+
+function setClientType(type){
+  currentClientType = type;
+  var togNew     = document.getElementById('tog-new');
+  var togRunning = document.getElementById('tog-running');
+  var runStages  = document.getElementById('running-stages');
+  if(!togNew || !togRunning) return;
+
+  if(type === 'new'){
+    togNew.style.border     = '2px solid #6c63ff';
+    togNew.style.background = '#f3eeff';
+    togNew.querySelector('div:nth-child(2)').style.color = '#6c63ff';
+    togRunning.style.border     = '2px solid #e8e8e4';
+    togRunning.style.background = '#fff';
+    togRunning.querySelector('div:nth-child(2)').style.color = '#888';
+    if(runStages) runStages.style.display = 'none';
+  } else {
+    togRunning.style.border     = '2px solid #f07040';
+    togRunning.style.background = '#fff8f5';
+    togRunning.querySelector('div:nth-child(2)').style.color = '#f07040';
+    togNew.style.border     = '2px solid #e8e8e4';
+    togNew.style.background = '#fff';
+    togNew.querySelector('div:nth-child(2)').style.color = '#888';
+    if(runStages) runStages.style.display = 'block';
+    buildStagePicker();
+  }
+}
+
+function buildStagePicker(){
+  var container = document.getElementById('stage-status-picker');
+  if(!container) return;
+  var statusCycle = {pending:'in-progress','in-progress':'done',done:'pending'};
+  var statusStyle = {
+    pending:     'background:#f4f4f0;color:#aaa;',
+    'in-progress':'background:#fff0ea;color:#f07040;',
+    done:        'background:#edfaf2;color:#34c97a;'
+  };
+  var statusLabel = {pending:'Pending','in-progress':'In Progress',done:'Done'};
+
+  container.innerHTML = S.stageTemplate.map(function(s, idx){
+    var isMilestone = s.milestone ? 'font-weight:700;' : '';
+    return '<div style="display:flex;align-items:center;justify-content:space-between;padding:7px 10px;border-radius:8px;margin-bottom:4px;background:#fafaf8;border:1px solid #f0f0ec">'
+      +'<span style="font-size:12px;'+isMilestone+'">'+s.name+'</span>'
+      +'<span id="stage-pick-'+idx+'" data-status="pending" '
+      +'onclick="cyclePickerStatus('+idx+')" '
+      +'style="cursor:pointer;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;'+statusStyle['pending']+'">Pending</span>'
+      +'</div>';
+  }).join('');
+}
+
+function cyclePickerStatus(idx){
+  var el = document.getElementById('stage-pick-'+idx);
+  if(!el) return;
+  var cycle = {pending:'in-progress','in-progress':'done',done:'pending'};
+  var statusStyle = {
+    pending:     'background:#f4f4f0;color:#aaa;',
+    'in-progress':'background:#fff0ea;color:#f07040;',
+    done:        'background:#edfaf2;color:#34c97a;'
+  };
+  var statusLabel = {pending:'Pending','in-progress':'In Progress',done:'Done'};
+  var current = el.getAttribute('data-status');
+  var next = cycle[current];
+  el.setAttribute('data-status', next);
+  el.textContent = statusLabel[next];
+  el.style.cssText = 'cursor:pointer;padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;'+statusStyle[next];
+}
+
+function toggleInvDetail(id){
+  var el = document.getElementById('inv-detail-'+id);
+  if(!el) return;
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+// ── CLIENT TIMELINE ──────────────────────────────
+var currentClientId = null;
+
+var CLIENT_COLORS = ['#6c63ff','#34c97a','#f07040','#64b4f0','#f0c864','#a78bfa','#f06464','#34c9b4'];
+
+function openClientTimeline(clientId){
+  currentClientId = clientId;
+  document.querySelectorAll('.view').forEach(function(x){ x.classList.remove('active'); });
+  document.querySelectorAll('.nav-item').forEach(function(x){ x.classList.remove('active'); });
+  var tlView = document.getElementById('v-client-timeline');
+  if(tlView) tlView.classList.add('active');
+  // Use setTimeout to ensure DOM is updated before rendering
+  setTimeout(function(){ renderClientTimeline(clientId); }, 0);
+}
+
+function renderClientTimeline(clientId){
+  var client = S.clients.find(function(c){ return c.id == clientId; });
+  if(!client) return;
+
+  if(!S.timelines[clientId]){
+    S.timelines[clientId] = S.stageTemplate.map(function(s){
+      return {name:s.name, minDays:s.minDays, due:'', assignee:'', fileLink:'', status:'pending', milestone:s.milestone||false};
+    });
+  }
+
+  var stages = S.timelines[clientId];
+  var done = stages.filter(function(s){ return s.status==='done'; }).length;
+  var inProg = stages.filter(function(s){ return s.status==='in-progress'; }).length;
+
+  var teamOpts = S.team.map(function(t){ return '<option value="'+t+'">'+t+'</option>'; }).join('');
+  var teamOptsBlank = '<option value="">— assign —</option>'+teamOpts;
+
+  var statusCycles = {pending:'in-progress', 'in-progress':'done', done:'pending'};
+  var statusLabel = {pending:'Pending', 'in-progress':'In Progress', done:'Done'};
+  var statusClass = {pending:'sc-pending', 'in-progress':'sc-in-progress', done:'sc-done'};
+
+  var tableRows = stages.map(function(stage, idx){
+    var trClass = stage.milestone ? 'milestone' : '';
+    var nameCell = stage.milestone
+      ? '<span class="milestone-label">'+stage.name+'</span>'
+      : '<span class="stage-name">'+stage.name+'</span>';
+
+    var statusChip = '<span class="status-chip '+statusClass[stage.status||'pending']+'" onclick="cycleStageStatus('+clientId+','+idx+')" title="Click to change status">'
+      +(stage.status==='done'?'✓':stage.status==='in-progress'?'●':'○')+' '+statusLabel[stage.status||'pending']
+      +'</span>';
+
+    var assignSel = '<select class="assignee-select" onchange="updateStage('+clientId+','+idx+',\"assignee\",this.value)">'+teamOptsBlank+'</select>';
+
+    var dueIn = '<input class="due-input" type="date" value="'+(stage.due||'')+'" onchange="updateStage('+clientId+','+idx+',\"due\",this.value)">';
+
+    var fileIn = '<input class="file-link-input" type="text" placeholder="Paste link..." value="'+(stage.fileLink||'')+'" onchange="updateStage('+clientId+','+idx+',\"fileLink\",this.value)">';
+
+    return '<tr class="'+trClass+'" id="stage-row-'+idx+'">'
+      +'<td>'+nameCell+'</td>'
+      +'<td><span class="min-days">'+stage.minDays+' day'+(stage.minDays>1?'s':'')+'</span></td>'
+      +'<td>'+dueIn+'</td>'
+      +'<td>'+assignSel+'</td>'
+      +'<td>'+fileIn+'</td>'
+      +'<td>'+statusChip+'</td>'
+      +'</tr>';
+  }).join('');
+
+  var html = '<button class="back-btn" onclick="goClients()">← Back to Clients</button>'
+    +'<div class="page-header">'
+    +'<div>'
+    +'<div class="page-title">'+client.name+'</div>'
+    +'<div class="page-sub">Project Timeline · <span style="color:#34c97a;font-weight:600">'+done+' done</span> · <span style="color:#f07040;font-weight:600">'+inProg+' in progress</span> · '+(stages.length-done-inProg)+' pending</div>'
+    +'</div>'
+    +'<div style="display:flex;gap:8px">'
+    +'<button class="btn btn-outline btn-sm" onclick="addStagePrompt('+clientId+')">+ Add Stage</button>'
+    +'<button class="ai-date-btn" style="padding:7px 14px;font-size:12px" onclick="aiSetDates('+clientId+')">✦ AI Set Dates</button>'
+    +'</div>'
+    +'</div>'
+    +'<div id="ai-date-banner" style="display:none" class="ai-suggest-banner">'
+    +'<span class="ai-suggest-text" id="ai-date-banner-text">✦ AI is calculating optimal dates...</span>'
+    +'<button onclick="applyAIDates()" class="btn btn-purple btn-sm" id="ai-apply-btn" style="display:none">Apply Dates</button>'
+    +'</div>'
+    +'<div class="timeline-wrap">'
+    +'<div class="timeline-toolbar">'
+    +'<span class="timeline-client-name">'+client.name+' — Project Stages</span>'
+    +'<div style="display:flex;align-items:center;gap:10px">'
+    +'<span style="font-size:11px;color:#aaa">Add team member:</span>'
+    +'<input id="new-team-input" style="background:#f8f8f6;border:1.5px solid #e8e8e4;border-radius:8px;padding:5px 10px;font-size:12px;font-family:Inter,sans-serif;outline:none;width:120px" placeholder="Name..." onkeydown="if(event.key===&apos;Enter&apos;) addTeamMember()">'
+    +'<button onclick="addTeamMember()" class="btn btn-outline btn-sm">+ Add</button>'
+    +'</div>'
+    +'</div>'
+    +'<table class="timeline-table">'
+    +'<thead><tr><th>Stage / Milestone</th><th>Min Duration</th><th>Due Date</th><th>Assigned To</th><th>File Link</th><th>Status</th></tr></thead>'
+    +'<tbody>'+tableRows+'</tbody>'
+    +'</table>'
+    +'</div>';
+
+  var tlContent = document.getElementById('client-timeline-content');
+  if(tlContent) tlContent.innerHTML = html;
+
+  // Set assignee selects after render
+  stages.forEach(function(stage, idx){
+    var sel = document.querySelector('#stage-row-'+idx+' .assignee-select');
+    if(sel && stage.assignee){
+      for(var i=0;i<sel.options.length;i++){
+        if(sel.options[i].value === stage.assignee) sel.selectedIndex = i;
+      }
+    }
+  });
+}
+
+function updateStage(clientId, idx, field, value){
+  if(!S.timelines[clientId]) return;
+  S.timelines[clientId][idx][field] = value;
+  // Also sync any other fields visible in the DOM for this row
+  var row = document.getElementById('stage-row-'+idx);
+  if(row){
+    var dueInput = row.querySelector('.due-input');
+    if(dueInput && dueInput.value) S.timelines[clientId][idx]['due'] = dueInput.value;
+    var assignSel = row.querySelector('.assignee-select');
+    if(assignSel && assignSel.value) S.timelines[clientId][idx]['assignee'] = assignSel.value;
+    var fileInput = row.querySelector('.file-link-input');
+    if(fileInput) S.timelines[clientId][idx]['fileLink'] = fileInput.value;
+  }
+  save();
+}
+
+function cycleStageStatus(clientId, idx){
+  if(!S.timelines[clientId]) return;
+  var stage = S.timelines[clientId][idx];
+  var cycle = {'pending':'in-progress', 'in-progress':'done', 'done':'pending'};
+  var statusClass = {'pending':'sc-pending', 'in-progress':'sc-in-progress', 'done':'sc-done'};
+  var statusLabel = {'pending':'Pending', 'in-progress':'In Progress', 'done':'Done'};
+  var statusIcon  = {'pending':'○', 'in-progress':'●', 'done':'✓'};
+  stage.status = cycle[stage.status||'pending'];
+  save();
+  // Update chip visually WITHOUT re-rendering the whole table
+  var chip = document.querySelector('#stage-row-'+idx+' .status-chip');
+  if(chip){
+    chip.className = 'status-chip '+statusClass[stage.status];
+    chip.textContent = statusIcon[stage.status]+' '+statusLabel[stage.status];
+  }
+  // Update row highlight for milestone
+  var row = document.getElementById('stage-row-'+idx);
+  if(row && stage.milestone){
+    row.style.background = stage.status === 'done' ? 'rgba(52,201,122,0.05)' : '';
+  }
+  // Update header stats
+  var stages = S.timelines[clientId];
+  var done = stages.filter(function(s){ return s.status==='done'; }).length;
+  var inProg = stages.filter(function(s){ return s.status==='in-progress'; }).length;
+  var sub = document.querySelector('.page-sub');
+  if(sub) sub.innerHTML = 'Project Timeline · <span style="color:#34c97a;font-weight:600">'+done+' done</span> · <span style="color:#f07040;font-weight:600">'+inProg+' in progress</span> · '+(stages.length-done-inProg)+' pending';
+}
+
+function addTeamMember(){
+  var input = document.getElementById('new-team-input');
+  var name = input.value.trim();
+  if(!name || S.team.indexOf(name) > -1) return;
+  S.team.push(name);
+  save();
+  input.value = '';
+  renderClientTimeline(currentClientId);
+}
+
+function addStagePrompt(clientId){
+  var name = prompt('Stage name:');
+  if(!name) return;
+  var days = parseInt(prompt('Min duration (days):', '1')) || 1;
+  var milestone = confirm('Is this a milestone/checkpoint?');
+  if(!S.timelines[clientId]) S.timelines[clientId] = [];
+  S.timelines[clientId].push({name:name, minDays:days, due:'', assignee:'', fileLink:'', status:'pending', milestone:milestone});
+  save();
+  renderClientTimeline(clientId);
+}
+
+var pendingAIDates = null;
+
+function aiSetDates(clientId){
+  var client = S.clients.find(function(c){ return c.id == clientId; });
+  var stages = S.timelines[clientId] || [];
+  var banner = document.getElementById('ai-date-banner');
+  banner.style.display = 'flex';
+  document.getElementById('ai-date-banner-text').textContent = '✦ AI is calculating optimal dates...';
+  document.getElementById('ai-apply-btn').style.display = 'none';
+
+  var startDateStr = prompt('Project start date (YYYY-MM-DD):', new Date().toISOString().split('T')[0]);
+  if(!startDateStr) { banner.style.display = 'none'; return; }
+
+  var targetDateStr = prompt('Target delivery date (YYYY-MM-DD) — leave blank to auto-calculate:', '');
+
+  var stageList = stages.map(function(s,i){ return i+': '+s.name+' (min '+s.minDays+'d, due: '+(s.due||'not set')+', status: '+s.status+')'; }).join(' | ');
+
+  fetch('https://api.anthropic.com/v1/messages',{
+    method:'POST',
+    headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:prompt_text}]})
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    var raw = data.content && data.content[0] ? data.content[0].text.trim() : '[]';
+    raw = raw.replace(/^```\w*\s*/,'').replace(/\s*```$/,'').trim();
+    var dates;
+    try{ dates = JSON.parse(raw); } catch(e){ dates = localCascadeDates(stages, startDateStr); }
+    pendingAIDates = {clientId:clientId, dates:dates};
+    var count = dates.length;
+    document.getElementById('ai-date-banner-text').textContent = '✦ AI calculated '+count+' dates — review and apply';
+    document.getElementById('ai-apply-btn').style.display = 'inline-flex';
+    // Preview dates
+    dates.forEach(function(d){
+      var row = document.querySelector('#stage-row-'+d.idx+' .due-input');
+      if(row){ row.value = d.due; row.style.borderColor = '#6c63ff'; }
+    });
+  })
+  .catch(function(){
+    var dates = localCascadeDates(stages, startDateStr);
+    pendingAIDates = {clientId:clientId, dates:dates};
+    document.getElementById('ai-date-banner-text').textContent = '✦ Dates calculated — review and apply';
+    document.getElementById('ai-apply-btn').style.display = 'inline-flex';
+    dates.forEach(function(d){
+      var row = document.querySelector('#stage-row-'+d.idx+' .due-input');
+      if(row){ row.value = d.due; row.style.borderColor = '#6c63ff'; }
+    });
+  });
+}
+
+function localCascadeDates(stages, startDateStr){
+  var result = [];
+  var cursor = new Date(startDateStr);
+  stages.forEach(function(s, idx){
+    if(s.status === 'done') return;
+    cursor.setDate(cursor.getDate() + (s.minDays||1));
+    result.push({idx:idx, due:cursor.toISOString().split('T')[0]});
+    cursor.setDate(cursor.getDate() + 1); // buffer day
+  });
+  return result;
+}
+
+function applyAIDates(){
+  if(!pendingAIDates) return;
+  var clientId = pendingAIDates.clientId;
+  pendingAIDates.dates.forEach(function(d){
+    if(S.timelines[clientId] && S.timelines[clientId][d.idx]){
+      S.timelines[clientId][d.idx].due = d.due;
+    }
+  });
+  pendingAIDates = null;
+  save();
+  renderClientTimeline(clientId);
+  document.getElementById('ai-date-banner').style.display = 'none';
+  showToast('✓ Dates applied to '+S.clients.find(function(c){return c.id==clientId;}).name);
+}
+
+// ── GANTT ──────────────────────────────────────────
+var ganttOffset = 0;
+
+function renderGantt(){
+  var today = new Date();
+  today.setHours(0,0,0,0);
+  var startDate = new Date(today);
+  startDate.setDate(startDate.getDate() - 7 + (ganttOffset * 28));
+  var days = 28;
+
+  // Build date columns
+  var dateHeaders = '<div class="gantt-date-header"><div style="width:200px;flex-shrink:0;border-right:1px solid #f0f0ec;background:#fafaf8"></div>';
+  for(var d=0; d<days; d++){
+    var dt = new Date(startDate);
+    dt.setDate(dt.getDate()+d);
+    var isToday = dt.toDateString() === today.toDateString();
+    var label = dt.getDate()+(dt.getDay()===0?' ':'')+' '+(dt.getDay()===0||d===0?['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'][dt.getMonth()]:'');
+    dateHeaders += '<div class="gantt-date-cell '+(isToday?'today':'')+'" style="min-width:'+(100/days)+'%">'+dt.getDate()+'</div>';
+  }
+  dateHeaders += '</div>';
+
+  // Range label
+  var endDate = new Date(startDate);
+  endDate.setDate(endDate.getDate()+days-1);
+  document.getElementById('gantt-range-label').textContent =
+    startDate.toLocaleDateString('en-GB',{day:'numeric',month:'short'})+' — '+
+    endDate.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'});
+
+  // Build rows
+  var rows = '';
+  S.clients.forEach(function(client, ci){
+    var stages = S.timelines[client.id] || [];
+    var color = CLIENT_COLORS[ci % CLIENT_COLORS.length];
+    var clientStages = stages.filter(function(s){ return s.due; });
+
+    if(clientStages.length === 0){
+      rows += '<div class="gantt-row">'
+        +'<div class="gantt-label" style="border-left:3px solid '+color+'">'+client.name+'<div class="gantt-label-sub">No dates set</div></div>'
+        +'<div class="gantt-timeline"></div>'
+        +'</div>';
+      return;
+    }
+
+    clientStages.forEach(function(stage, si){
+      if(!stage.due) return;
+      var stageDue = new Date(stage.due);
+      stageDue.setHours(0,0,0,0);
+      var stageStart = new Date(stageDue);
+      stageStart.setDate(stageStart.getDate() - (stage.minDays||1));
+
+      // Calculate position as percentage of 28-day window
+      var totalMs = days * 24*60*60*1000;
+      var startOffset = stageStart - startDate;
+      var barWidth = (stage.minDays||1) / days * 100;
+      var barLeft = (startOffset / totalMs) * 100;
+
+      // Skip if completely outside range
+      if(barLeft + barWidth < 0 || barLeft > 100) return;
+
+      barLeft = Math.max(0, barLeft);
+      barWidth = Math.min(100 - barLeft, barWidth);
+
+      var opacity = stage.status==='done' ? 0.5 : 1;
+      var statusDot = stage.status==='done'?'✓':stage.status==='in-progress'?'●':'';
+
+      rows += '<div class="gantt-row">'
+        +'<div class="gantt-label" style="border-left:3px solid '+color+';'+(si>0?'border-left-color:transparent':'')+'"><div style="font-size:11px;font-weight:600;color:#1a1a1a">'+client.name+'</div><div class="gantt-label-sub">'+stage.name+'</div></div>'
+        +'<div class="gantt-timeline">';
+
+      // Today line
+      var todayOffset = (today - startDate) / totalMs * 100;
+      if(si===0) rows += '<div class="gantt-today-line" style="left:'+todayOffset+'%"></div>';
+
+      rows += '<div class="gantt-bar" style="left:'+barLeft+'%;width:'+barWidth+'%;background:'+color+';opacity:'+opacity+'" title="'+stage.name+' — due '+fmtDate(stage.due)+'">'
+        +statusDot+' '+(stage.assignee?'<span class="gantt-assignee-tag">'+stage.assignee+'</span>':'')
+        +'</div>'
+        +'</div>'
+        +'</div>';
+    });
+  });
+
+  // Also show tasks
+  rows += '<div style="padding:10px 16px;background:#fafaf8;font-size:11px;color:#aaa;font-weight:600;text-transform:uppercase;letter-spacing:1px;border-top:2px solid #f0f0ec">TASKS</div>';
+  S.tasks.filter(function(t){ return !t.done && t.due; }).forEach(function(task){
+    var taskDue = new Date(task.due);
+    taskDue.setHours(0,0,0,0);
+    var startOffset = (taskDue - startDate);
+    var totalMs = days * 24*60*60*1000;
+    var barLeft = (startOffset / totalMs) * 100;
+    if(barLeft < -5 || barLeft > 105) return;
+    barLeft = Math.max(0, Math.min(98, barLeft));
+
+    var client = S.clients.find(function(c){ return c.name.toLowerCase().indexOf(task.client.toLowerCase()) > -1 || task.client.toLowerCase().indexOf(c.name.toLowerCase().split(' ')[0]) > -1; });
+    var color = client ? CLIENT_COLORS[S.clients.indexOf(client) % CLIENT_COLORS.length] : '#888';
+
+    rows += '<div class="gantt-row">'
+      +'<div class="gantt-label" style="border-left:3px solid '+color+'"><div style="font-size:11px;font-weight:600">'+task.text+'</div><div class="gantt-label-sub">'+task.client+(task.urgent?' · 🔴':'')+'</div></div>'
+      +'<div class="gantt-timeline">'
+      +'<div class="gantt-bar" style="left:'+barLeft+'%;width:2%;min-width:8px;background:'+color+'" title="'+task.text+' — due '+fmtDate(task.due)+'">'
+      +(task.assignee?'<span class="gantt-assignee-tag">'+task.assignee+'</span>':'')
+      +'</div>'
+      +'</div>'
+      +'</div>';
+  });
+
+  document.getElementById('gantt-grid').innerHTML = dateHeaders + rows;
+}
+
+function ganttShift(dir){
+  ganttOffset += dir;
+  renderGantt();
+}
+
+// ── AI COMMAND CENTER ─────────────────────────────
+var pendingAIActions = [];
+
+function runAICommand(){
+  var input = document.getElementById('ai-cmd-input');
+  var text = input.value.trim();
+  if(!text) return;
+
+  var btn = document.getElementById('ai-cmd-btn');
+  btn.disabled = true;
+  btn.textContent = 'Thinking...';
+
+  var today = new Date().toISOString().split('T')[0];
+  var clientList = S.clients.map(function(c){ return c.name+' (tier:'+c.tier+', progress:'+c.progress+'%, nextAction:'+c.nextAction+')'; }).join('; ');
+  var taskList = S.tasks.filter(function(t){ return !t.done; }).map(function(t){ return 'id:'+t.id+' "'+t.text+'" client:'+t.client+' due:'+t.due+' urgent:'+t.urgent; }).join('; ');
+  var invoiceList = S.invoices.map(function(i){ return 'id:'+i.id+' '+i.invoice_no+' client:'+i.client+' project:'+(i.project||'')+ ' amount:'+i.amount+' status:'+i.status; }).join('; ');
+
+    var prompt = [
+    'You are the AI engine of Agency OS, a dashboard for Fady, a solo creative agency owner in Egypt. Today is '+today+'.',
+    '',
+    'CURRENT DATA:',
+    'Clients: '+clientList,
+    'Open Tasks: '+taskList,
+    'Invoices: '+invoiceList,
+    '',
+    'USER INPUT: "'+text+'"',
+    '',
+    'Analyze the input and determine ALL actions needed. Respond ONLY with a valid JSON object (no markdown, no explanation) with this structure:',
+    '{',
+    '  "understanding": "one sentence summary of what you understood",',
+    '  "enhanced_writing": "if the input is a brief/note rewrite it professionally max 2 sentences. If it is a command leave empty string",',
+    '  "actions": [',
+    '    {',
+    '      "type": "create_task|update_task|create_invoice|update_invoice|update_client|delete_task",',
+    '      "icon": "emoji",',
+    '      "description": "what this action does",',
+    '      "detail": "specifics like amounts dates client names",',
+    '      "data": {}',
+    '    }',
+    '  ]',
+    '}',
+    '',
+    'ACTION DATA RULES:',
+    '- create_task: {text, client, due YYYY-MM-DD, urgent bool, done: false}',
+    '- update_task: {id, fields: {field: newValue}}',
+    '- create_invoice: {invoice_no, client, project, service Branding/Content/Ads/Strategy/Video/Other, amount estimate if not given, issue_date today, due_date issue+14days, status pending, notes}',
+    '- update_invoice: {id, fields: {field: newValue}}',
+    '- update_client: {id, fields: {field: newValue}}',
+    '- delete_task: {id}',
+    '',
+    'For video: estimate 8000-15000 EGP. For content: 4000-6000 EGP. For branding: 10000-20000 EGP.',
+    'Match client names exactly from the list. Create multiple actions if needed.'
+  ].join('\n');
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 1500,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    btn.disabled = false;
+    btn.textContent = '✦ Go';
+    var raw = '';
+    if(data.content && data.content[0]) raw = data.content[0].text.trim();
+    raw = raw.replace(/^```\w*\s*/,'').replace(/\s*```$/,'').trim();
+    var parsed;
+    try{ parsed = JSON.parse(raw); }
+    catch(e){ parsed = localCommandAI(text); }
+    showAIResults(text, parsed);
+  })
+  .catch(function(){
+    btn.disabled = false;
+    btn.textContent = '✦ Go';
+    showAIResults(text, localCommandAI(text));
+  });
+}
+
+function localCommandAI(text){
+  var t = text.toLowerCase();
+  var today = new Date();
+  var actions = [];
+
+  // Match client
+  var matchedClient = S.clients[0].name;
+  S.clients.forEach(function(c){
+    if(t.indexOf(c.name.toLowerCase().split(' ')[0].toLowerCase()) > -1) matchedClient = c.name;
+  });
+
+  // Detect invoice status updates
+  if((t.indexOf('paid') > -1 || t.indexOf('mark') > -1) && (t.indexOf('inv') > -1 || t.indexOf('invoice') > -1)){
+    var inv = S.invoices.find(function(i){ return t.indexOf(i.invoice_no.toLowerCase()) > -1 || t.indexOf(i.client.toLowerCase().split(' ')[0]) > -1; });
+    if(inv){
+      var newStatus = t.indexOf('paid') > -1 ? 'paid' : t.indexOf('overdue') > -1 ? 'overdue' : 'pending';
+      actions.push({ type:'update_invoice', icon:'💰', description:'Update invoice status', detail:inv.invoice_no+' → '+newStatus, data:{id:inv.id, fields:{status:newStatus}} });
+    }
+  }
+
+  // Detect task creation
+  if(t.indexOf('task') > -1 || t.indexOf('due') > -1 || t.indexOf('deliver') > -1){
+    var daysAhead = 3;
+    if(t.indexOf('tomorrow') > -1) daysAhead = 1;
+    else if(t.indexOf('week') > -1) daysAhead = 7;
+    var dueDate = addDays(today, daysAhead);
+    var urgent = t.indexOf('urgent') > -1 || t.indexOf('asap') > -1 || daysAhead <= 2;
+    actions.push({ type:'create_task', icon:'✅', description:'Create new task', detail:text.slice(0,60)+' — due '+fmtDate(dueDate), data:{text:text, client:matchedClient, due:dueDate, urgent:urgent, done:false} });
+  }
+
+  // Detect video/content work → create invoice
+  if(t.indexOf('video') > -1 || t.indexOf('shoot') > -1 || t.indexOf('film') > -1){
+    var invCount = S.invoices.length + 1;
+    var invNo = 'INV-'+String(invCount).padStart(3,'0');
+    var amount = (t.indexOf('machine') > -1 || t.indexOf('6') > -1) ? 12000 : 8000;
+    actions.push({ type:'create_invoice', icon:'🧾', description:'Draft invoice for video work', detail:matchedClient+' · Video · EGP '+amount.toLocaleString(), data:{invoice_no:invNo, client:matchedClient, project:'Video Production', service:'Video', amount:amount, issue_date:addDays(today,0), due_date:addDays(today,14), status:'pending', notes:text} });
+    // Also update client next action
+    var cl = S.clients.find(function(c){ return c.name === matchedClient; });
+    if(cl) actions.push({ type:'update_client', icon:'🔄', description:'Update client next action', detail:matchedClient+' → Deliver video package', data:{id:cl.id, fields:{nextAction:'Deliver video package', progress: Math.min(cl.progress+10, 100)}} });
+  }
+
+  if(actions.length === 0){
+    actions.push({ type:'create_task', icon:'📋', description:'Create task from your input', detail:text.slice(0,60), data:{text:text, client:matchedClient, due:addDays(today,3), urgent:false, done:false} });
+  }
+
+  return { understanding: 'Processed: '+text.slice(0,80), enhanced_writing: '', actions: actions };
+}
+
+function showAIResults(originalText, parsed){
+  pendingAIActions = parsed.actions || [];
+
+  document.getElementById('ai-result-title').textContent = parsed.understanding || 'AI understood this';
+
+  var body = '';
+
+  // Enhanced writing block
+  if(parsed.enhanced_writing && parsed.enhanced_writing.length > 0){
+    body += '<div class="enhanced-writing"><div class="enhanced-label">✦ Enhanced Brief</div><div class="enhanced-text">'+parsed.enhanced_writing+'</div></div>';
+  }
+
+  // Action list
+  body += '<div class="ai-action-list">';
+  (parsed.actions||[]).forEach(function(action, idx){
+    var iconClass = action.type.indexOf('invoice') > -1 ? 'invoice' : action.type.indexOf('task') > -1 ? 'task' : action.type.indexOf('client') > -1 ? 'update' : 'create';
+    var typeLabel = action.type.replace(/_/g,' ').toUpperCase();
+    body += '<div class="ai-action-item">'
+      +'<div class="ai-action-icon '+iconClass+'">'+action.icon+'</div>'
+      +'<div class="ai-action-body">'
+      +'<div class="ai-action-type">'+typeLabel+'</div>'
+      +'<div class="ai-action-desc">'+action.description+'</div>'
+      +'<div class="ai-action-detail">'+action.detail+'</div>'
+      +'</div>'
+      +'</div>';
+  });
+  body += '</div>';
+
+  document.getElementById('ai-result-body').innerHTML = body;
+  document.getElementById('ai-overlay').classList.add('open');
+}
+
+function executeAIActions(){
+  pendingAIActions.forEach(function(action){
+    try{
+      if(action.type === 'create_task'){
+        action.data.id = Date.now() + Math.floor(Math.random()*1000);
+        S.tasks.push(action.data);
+      }
+      else if(action.type === 'update_task'){
+        var t = S.tasks.find(function(x){ return x.id == action.data.id; });
+        if(t) Object.assign(t, action.data.fields);
+      }
+      else if(action.type === 'delete_task'){
+        S.tasks = S.tasks.filter(function(x){ return x.id != action.data.id; });
+      }
+      else if(action.type === 'create_invoice'){
+        action.data.id = Date.now() + Math.floor(Math.random()*1000);
+        S.invoices.push(action.data);
+      }
+      else if(action.type === 'update_invoice'){
+        var inv = S.invoices.find(function(x){ return x.id == action.data.id; });
+        if(inv) Object.assign(inv, action.data.fields);
+      }
+      else if(action.type === 'update_client'){
+        var cl = S.clients.find(function(x){ return x.id == action.data.id; });
+        if(cl) Object.assign(cl, action.data.fields);
+      }
+    } catch(e){ console.error('Action failed:', e); }
+  });
+
+  save();
+  closeAIOverlay();
+  renderDash();
+
+  // Clear input
+  document.getElementById('ai-cmd-input').value = '';
+
+  // Show success toast
+  showToast('✓ '+pendingAIActions.length+' change'+(pendingAIActions.length>1?'s':'')+' applied');
+  pendingAIActions = [];
+}
+
+function closeAIOverlay(e){
+  if(!e || e.target === document.getElementById('ai-overlay')){
+    document.getElementById('ai-overlay').classList.remove('open');
+  }
+}
+
+function showToast(msg){
+  var toast = document.createElement('div');
+  toast.textContent = msg;
+  toast.style.cssText = 'position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1a1a1a;color:#fff;padding:10px 20px;border-radius:10px;font-size:13px;font-weight:600;z-index:500;animation:fadeIn 0.2s ease;box-shadow:0 4px 20px rgba(0,0,0,0.2)';
+  document.body.appendChild(toast);
+  setTimeout(function(){ toast.style.opacity='0'; toast.style.transition='opacity 0.3s'; setTimeout(function(){ toast.remove(); }, 300); }, 2500);
+}
+
+// ── AI INVOICE FILL ───────────────────────────────
+function openInvoiceAI(){
+  document.getElementById('modal-title').textContent = '✦ AI Invoice Fill';
+  currentModal = 'invoice_ai';
+  var today = new Date().toISOString().split('T')[0];
+  document.getElementById('modal-body').innerHTML =
+    '<div style="margin-bottom:14px;padding:12px 14px;background:#f8f8ff;border:1px solid #e0deff;border-radius:10px;font-size:12px;color:#6c63ff;line-height:1.5">'
+    +'✦ Describe the invoice in plain text or paste a voice note. I will fill everything in.'
+    +'</div>'
+    +'<div class="form-group"><label class="form-label">Describe the invoice</label>'
+    +'<textarea class="form-input" id="f-ai-inv-text" style="min-height:80px;resize:none" placeholder="e.g. Royal Tools, 6 videos shot last week, charge 12000 EGP"></textarea>'
+    +'</div>'
+    +'<div id="ai-inv-preview" style="display:none">'
+    +'<div style="font-size:11px;color:#6c63ff;font-weight:700;text-transform:uppercase;letter-spacing:1px;margin-bottom:10px">✦ AI filled this — edit if needed</div>'
+    +'<div class="invoice-preview">'
+    +'<div class="invoice-preview-header">'
+    +'<div>'
+    +'<div style="font-size:11px;color:#aaa;margin-bottom:4px">Invoice Number</div>'
+    +'<input class="inv-field-input" id="f-inv-no" style="width:120px">'
+    +'</div>'
+    +'<div style="text-align:right">'
+    +'<div style="font-size:11px;color:#aaa;margin-bottom:4px">Amount (EGP)</div>'
+    +'<input class="inv-field-input" id="f-inv-amount" type="number" style="width:120px;text-align:right;font-size:16px;font-weight:800">'
+    +'</div>'
+    +'</div>'
+    +'<div class="invoice-field">'
+    +'<div class="inv-field-group"><span class="inv-field-label">Client</span><select class="inv-field-input" id="f-inv-client">'+clientOptions()+'</select></div>'
+    +'<div class="inv-field-group"><span class="inv-field-label">Service</span><select class="inv-field-input" id="f-inv-service"><option>Branding</option><option>Content</option><option>Ads</option><option>Strategy</option><option>Video</option><option>Other</option></select></div>'
+    +'</div>'
+    +'<div class="form-group"><span class="inv-field-label">Project Name</span><input class="inv-field-input" id="f-inv-project" style="width:100%;margin-top:4px"></div>'
+    +'<div class="invoice-field" style="margin-top:8px">'
+    +'<div class="inv-field-group"><span class="inv-field-label">Issue Date</span><input class="inv-field-input" id="f-inv-issue" type="date"></div>'
+    +'<div class="inv-field-group"><span class="inv-field-label">Due Date</span><input class="inv-field-input" id="f-inv-due" type="date"></div>'
+    +'</div>'
+    +'<div class="form-group" style="margin-top:8px"><span class="inv-field-label">Notes / Deliverables</span><input class="inv-field-input" id="f-inv-notes" style="width:100%;margin-top:4px"></div>'
+    +'<div class="form-group" style="margin-top:8px"><span class="inv-field-label">Status</span><select class="inv-field-input" id="f-inv-status" style="width:100%;margin-top:4px"><option value="pending">Pending</option><option value="paid">Paid</option><option value="overdue">Overdue</option></select></div>'
+    +'</div>'
+    +'</div>'
+    +'<button class="ai-cmd-btn" id="ai-inv-fill-btn" onclick="fillInvoiceAI()" style="width:100%;justify-content:center;margin-top:12px">✦ Fill with AI</button>';
+
+  document.getElementById('overlay').classList.add('open');
+  document.getElementById('modal-actions').style.display = 'none';
+}
+
+function fillInvoiceAI(){
+  var text = document.getElementById('f-ai-inv-text').value.trim();
+  if(!text) return;
+  var btn = document.getElementById('ai-inv-fill-btn');
+  btn.disabled = true; btn.textContent = 'Thinking...';
+
+  var today = new Date().toISOString().split('T')[0];
+  var invCount = S.invoices.length + 1;
+  var nextNo = 'INV-'+String(invCount).padStart(3,'0');
+  var clientList = S.clients.map(function(c){ return c.name; }).join(', ');
+
+    var prompt = [
+    'You are filling an invoice for Fady creative agency in Egypt. Today is '+today+'. Next invoice number: '+nextNo+'. Clients: '+clientList+'.',
+    '',
+    'Input: "'+text+'"',
+    '',
+    'Respond ONLY with JSON no markdown:',
+    '{"invoice_no":"'+nextNo+'","client":"exact client name","project":"project name","service":"Branding|Content|Ads|Strategy|Video|Other","amount":number,"issue_date":"YYYY-MM-DD","due_date":"YYYY-MM-DD","status":"pending","notes":"deliverables"}'
+  ].join('\n');
+
+  fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ model:'claude-sonnet-4-20250514', max_tokens:500, messages:[{role:'user',content:prompt}] })
+  })
+  .then(function(r){ return r.json(); })
+  .then(function(data){
+    btn.disabled = false; btn.textContent = '✦ Fill with AI';
+    var raw = data.content && data.content[0] ? data.content[0].text.trim() : '';
+    raw = raw.replace(/^```\w*\s*/,'').replace(/\s*```$/,'').trim();
+    var p;
+    try{ p = JSON.parse(raw); } catch(e){ p = {invoice_no:nextNo,client:S.clients[0].name,project:'Project',service:'Other',amount:0,issue_date:today,due_date:addDays(new Date(),14),status:'pending',notes:text}; }
+    applyInvoicePreview(p);
+  })
+  .catch(function(){
+    btn.disabled = false; btn.textContent = '✦ Fill with AI';
+    applyInvoicePreview({invoice_no:nextNo,client:S.clients[0].name,project:'Project',service:'Other',amount:0,issue_date:today,due_date:addDays(new Date(),14),status:'pending',notes:text});
+  });
+}
+
+function applyInvoicePreview(p){
+  document.getElementById('ai-inv-preview').style.display = 'block';
+  document.getElementById('f-inv-no').value = p.invoice_no||'';
+  document.getElementById('f-inv-amount').value = p.amount||'';
+  document.getElementById('f-inv-project').value = p.project||'';
+  document.getElementById('f-inv-notes').value = p.notes||'';
+  document.getElementById('f-inv-issue').value = p.issue_date||'';
+  document.getElementById('f-inv-due').value = p.due_date||'';
+
+  // Set client select
+  var cs = document.getElementById('f-inv-client');
+  for(var i=0;i<cs.options.length;i++){ if(cs.options[i].value===p.client) cs.selectedIndex=i; }
+
+  // Set service select
+  var ss = document.getElementById('f-inv-service');
+  for(var i=0;i<ss.options.length;i++){ if(ss.options[i].value===p.service||ss.options[i].text===p.service) ss.selectedIndex=i; }
+
+  // Set status
+  var st = document.getElementById('f-inv-status');
+  for(var i=0;i<st.options.length;i++){ if(st.options[i].value===p.status) st.selectedIndex=i; }
+
+  // Show save button
+  document.getElementById('modal-actions').style.display = 'flex';
+}
+
+// ── INIT
+// Auto-prefill timelines for all clients that don't have one yet
+S.clients.forEach(function(c){
+  if(!S.timelines[c.id]){
+    S.timelines[c.id] = S.stageTemplate.map(function(s){
+      return {name:s.name, minDays:s.minDays, due:'', assignee:'', fileLink:'', status:'pending', milestone:s.milestone||false};
+    });
+  }
+});
+save();
+renderDash();
+// Only auto-sync if served from http/https — not local file://
+setTimeout(function(){
+  if(window.location.protocol !== 'file:'){
+    setupSheets();
+  } else {
+    setSyncStatus('idle');
+  }
+}, 800);
+</script>
+</body>
+</html>
